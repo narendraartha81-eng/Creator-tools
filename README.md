@@ -1,1 +1,71 @@
-# Creator-tools
+# Creator Tools
+
+Brat Stiker WA, Lobby ML, Lobby FF, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
+Next.js (App Router) + Tailwind CSS + Lucide React.
+
+## Struktur folder
+
+```
+creator-tools/
+├── app/
+│   ├── api/download/route.js   # backend TikTok (cari video + proxy unduhan)
+│   ├── api/pinterest/route.js  # backend Pinterest
+│   ├── globals.css
+│   ├── layout.jsx
+│   └── page.jsx                # beranda dan navigasi tool
+├── components/
+│   ├── BratTool.jsx
+│   ├── LobbyTool.jsx           # dipakai ML dan FF
+│   ├── PhotoTool.jsx
+│   ├── TikTokTool.jsx
+│   ├── PinterestTool.jsx
+│   ├── CapCutTool.jsx
+│   └── ui.jsx
+├── lib/
+│   ├── brat.js  enhance.js  files.js  lobby.js
+│   ├── tiktok.js  pinterest.js  video.js
+├── public/banner.svg           # boleh diganti gambarmu
+├── .env.example
+├── next.config.mjs
+├── package.json
+└── postcss.config.mjs
+```
+
+## Menjalankan di komputer (Node.js 20.9 atau lebih baru)
+
+```bash
+npm install
+npm run dev        # buka http://localhost:3000
+```
+
+Membuat proyek dari nol secara manual, paket yang dipakai:
+
+```bash
+npm install next@16.5.2 react react-dom lucide-react@^0.469.0
+npm install -D tailwindcss @tailwindcss/postcss
+```
+
+## Online di Vercel
+
+1. Unggah isi folder ini ke repository GitHub (tanpa node_modules).
+2. Di vercel.com pilih **Add New > Project**, pilih repository itu, lalu **Deploy**.
+3. (Opsional) Isi `RAPIDAPI_KEY` dan `RAPIDAPI_HOST` di **Settings > Environment Variables**, lalu deploy ulang.
+
+## Catatan TikTok Downloader
+
+- Tanpa key memakai tikwm.com (layanan pihak ketiga, bisa membatasi atau berubah sewaktu-waktu).
+- HD mengikuti kualitas dari sumber; TikTok umumnya tidak menyediakan 4K.
+- Unduh hanya video milikmu atau yang sudah diizinkan pemiliknya.
+
+## Catatan Pinterest
+
+- Hanya pin publik. Data dibaca dari halaman pin, jadi bisa berhenti bekerja bila Pinterest mengubah halamannya.
+- Video pin umumnya maksimal 720p.
+
+## Catatan Hapus Watermark CapCut
+
+- Diproses di perangkat, berjalan secepat durasi video. Biarkan layar tetap menyala.
+- Area yang dipilih diam; watermark yang berpindah tempat tidak bisa diikuti.
+- Hasil MP4 bila browser mendukung, selain itu WebM.
+- Cara paling bersih tetap dari CapCut: matikan "Add default ending" atau hapus klip penutup sebelum ekspor.
+- Pakai untuk video buatanmu sendiri.
