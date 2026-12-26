@@ -1,7 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Creator Tools',
+  title: 'Relic',
+  authors: [{ name: 'Naren' }],
   description: 'Chat iPhone, brat stiker, lobby ML & FF, foto HD/4K, downloader TikTok & Pinterest, dan penghapus watermark CapCut.',
 };
 

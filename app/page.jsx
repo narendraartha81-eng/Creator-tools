@@ -8,6 +8,7 @@ import ChatTool from '../components/ChatTool';
 import LobbyTool from '../components/LobbyTool';
 import PhotoTool from '../components/PhotoTool';
 import PinterestTool from '../components/PinterestTool';
+import Splash from '../components/Splash';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
@@ -35,6 +36,7 @@ export default function Page() {
   const [route, setRoute] = useState('');
   const [query, setQuery] = useState('');
   const [light, setLight] = useState(false);
+  const [intro, setIntro] = useState(true);
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash.slice(1));
@@ -67,6 +69,7 @@ export default function Page() {
 
   return (
     <>
+      {intro && <Splash name="Relic" onDone={() => setIntro(false)} />}
       {tool && (
         <header className="navbar">
           <div className="mx-auto grid h-16 max-w-5xl grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 px-4">
@@ -83,8 +86,10 @@ export default function Page() {
           <>
             <div className="flex items-start justify-between gap-4 pt-8 pb-5">
               <div>
-                <h1 className="text-3xl font-extrabold tracking-tight">Creator Tools</h1>
-                <p className="mt-1 text-sm text-(--muted)">Stiker, foto, dan video langsung dari HP.</p>
+                <h1 className="text-3xl font-extrabold tracking-tight">
+                  <span data-brand className="inline-block [font-kerning:none]" style={{ visibility: intro ? 'hidden' : undefined }}>Relic</span>
+                </h1>
+                <p className={`text-[13px] text-(--muted) transition-opacity duration-300 ${intro ? 'opacity-0' : ''}`}>Developer: Naren</p>
               </div>
               <button onClick={toggleTheme} aria-label="Ganti tema" className="glass glass-button flex-none">
                 {light ? <Moon size={20} /> : <Sun size={20} />}
@@ -135,7 +140,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Creator Tools versi 2.3. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.4, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className="glass tabbar" aria-label="Menu utama">
