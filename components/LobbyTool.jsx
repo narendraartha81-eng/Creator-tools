@@ -150,7 +150,7 @@ export default function LobbyTool({ game }) {
       form={
         <>
           <FileButton primary onFile={pick(setBackground)}>1. Pilih gambar lobby dari galeri</FileButton>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 [&>*]:flex-1">
             <FileButton onFile={pick(setCharacter)}>2. Tambah karakter (opsional)</FileButton>
             {character && <button className="btn" onClick={() => setCharacter(null)}>Hapus karakter</button>}
           </div>

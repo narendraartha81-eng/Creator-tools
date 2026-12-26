@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
-/* Tema Liquid Glass */
+/* Satu warna aksen, permukaan solid. Efek kaca hanya untuk menu yang melayang. */
 :root {
-  --bg: #070b18;
-  --card1: rgba(255, 255, 255, .11); --card2: rgba(255, 255, 255, .045); --input: rgba(255, 255, 255, .07);
-  --line: rgba(255, 255, 255, .13); --line2: rgba(255, 255, 255, .22);
-  --text: #f3f6ff; --muted: #aab6d6; --on: rgba(122, 164, 255, .3); --glow: #86b4ff;
-  --rim: rgba(255, 255, 255, .55); --rim2: rgba(255, 255, 255, .22); --drop: rgba(0, 0, 0, .38);
-  --bar: rgba(20, 27, 50, .76);
-  --blob1: rgba(128, 92, 255, .55); --blob2: rgba(38, 196, 255, .42); --blob3: rgba(255, 84, 168, .32);
+  --bg: #000000; --navbg: rgba(0, 0, 0, .72);
+  --surface: #1c1c1e; --fill: #2c2c2e; --selected: #5b5b60;
+  --line: rgba(120, 120, 128, .32); --line2: rgba(120, 120, 128, .5);
+  --text: #ffffff; --muted: #9a9aa2;
+  --accent: #3b9bff; --accent-fill: #0071e3; --on: rgba(59, 155, 255, .2); --glow: #3b9bff;
+  --card1: #1c1c1e; --card2: #1c1c1e; --input: #2c2c2e;
+  --glass: rgba(38, 38, 40, .88); --rim: rgba(255, 255, 255, .26); --rim2: rgba(255, 255, 255, .1);
 }
 :root.light {
-  --bg: #e9eefb;
-  --card1: rgba(255, 255, 255, .72); --card2: rgba(255, 255, 255, .45); --input: rgba(255, 255, 255, .6);
-  --line: rgba(70, 100, 170, .18); --line2: rgba(70, 100, 170, .32);
-  --text: #142043; --muted: #53628a; --on: rgba(86, 134, 255, .2); --glow: #3d72f0;
-  --rim: rgba(255, 255, 255, 1); --rim2: rgba(255, 255, 255, .7); --drop: rgba(50, 70, 130, .18);
-  --bar: rgba(255, 255, 255, .78);
-  --blob1: rgba(140, 110, 255, .38); --blob2: rgba(30, 180, 255, .32); --blob3: rgba(255, 90, 170, .22);
+  --bg: #f2f2f7; --navbg: rgba(242, 242, 247, .78);
+  --surface: #ffffff; --fill: #e9e9ee; --selected: #ffffff;
+  --line: rgba(60, 60, 67, .16); --line2: rgba(60, 60, 67, .29);
+  --text: #111114; --muted: #5f5f66;
+  --accent: #0066cc; --on: rgba(0, 102, 204, .12); --glow: #0066cc;
+  --card1: #ffffff; --card2: #ffffff; --input: #e9e9ee;
+  --glass: rgba(255, 255, 255, .9); --rim: rgba(255, 255, 255, 1); --rim2: rgba(0, 0, 0, .06);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, Archivo, system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   min-height: 100vh;
   overflow-x: clip;
 }
@@ -31,63 +31,50 @@ body {
 @layer base {
   button, label { cursor: pointer; }
   button { -webkit-tap-highlight-color: transparent; }
-  button:disabled { cursor: default; opacity: .55; }
-  :focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  button:disabled { cursor: default; opacity: .4; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 @layer components {
-  /* Latar berwarna supaya efek kaca terlihat */
-  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .aurora i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; animation: drift 22s ease-in-out infinite alternate; }
-  .aurora i:nth-child(1) { left: -45vmax; top: -35vmax; background: radial-gradient(closest-side, var(--blob1), transparent); }
-  .aurora i:nth-child(2) { right: -50vmax; top: 5vmax; background: radial-gradient(closest-side, var(--blob2), transparent); animation-duration: 28s; animation-delay: -9s; }
-  .aurora i:nth-child(3) { left: -20vmax; bottom: -55vmax; background: radial-gradient(closest-side, var(--blob3), transparent); animation-duration: 34s; animation-delay: -17s; }
+  .navbar { position: sticky; top: 0; z-index: 30; background: var(--navbg); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
 
-  /* Bahan kaca cair */
-  .glass {
-    position: relative;
-    border: 1px solid var(--line);
-    background: linear-gradient(155deg, var(--card1), var(--card2) 55%, var(--card1));
-    box-shadow: inset 1px 1.5px 0 -.5px var(--rim), inset -1px -1.5px 0 -.5px var(--rim2), inset 0 0 22px rgba(255, 255, 255, .05), 0 12px 32px var(--drop);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    backdrop-filter: blur(18px) saturate(180%);
-  }
-  /* Kapsul yang melayang dibuat lebih pekat agar tulisan tetap terbaca */
-  .glass.bar { background: linear-gradient(160deg, var(--card1), var(--bar) 45%, var(--bar)); }
-  .card { position: relative; border: 1px solid var(--line); border-radius: 2rem; background: linear-gradient(160deg, var(--card1), var(--card2)); box-shadow: inset 1px 1.5px 0 -.5px var(--rim2), inset -1px -1px 0 -.5px var(--rim2), 0 14px 36px var(--drop); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+  .card { background: var(--surface); border-radius: 1.25rem; }
+  .input { width: 100%; background: var(--fill); border: 1px solid transparent; border-radius: .75rem; padding: .8rem .95rem; font-size: 1rem; outline: none; }
+  .input:focus { border-color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; background: var(--fill); border-radius: 999px; padding: .7rem 1.25rem; font-size: .9375rem; font-weight: 600; transition: transform .15s ease, filter .15s ease; }
+  .btn:active:not(:disabled) { transform: scale(.97); filter: brightness(1.12); }
+  .btn-primary { width: 100%; color: #fff; background: var(--accent-fill); }
+  .label { display: block; font-size: .8125rem; color: var(--muted); margin-bottom: .4rem; }
 
-  .input { width: 100%; background: var(--input); border: 1px solid var(--line); border-radius: 1.5rem; padding: .85rem 1.15rem; font-size: 1rem; outline: none; box-shadow: inset 0 2px 8px rgba(0, 0, 0, .12); }
-  .input:focus { border-color: var(--glow); }
+  /* Daftar alat berkelompok */
+  .group { background: var(--surface); border-radius: 1.25rem; overflow: hidden; }
+  .row { display: flex; width: 100%; align-items: center; gap: .875rem; padding-left: 1rem; text-align: left; }
+  .row:active { background: var(--fill); }
+  .row-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: .625rem; background: var(--fill); color: var(--accent); }
+  .row-body { display: flex; flex: 1; min-width: 0; align-items: center; gap: .5rem; padding: .8rem .75rem .8rem 0; border-top: 1px solid var(--line); }
+  .row:first-child .row-body { border-top: 0; }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--line2); background: linear-gradient(180deg, var(--card1), var(--card2)); border-radius: 999px; padding: .8rem 1.25rem; font-weight: 600; box-shadow: inset 0 1.5px 0 -.5px var(--rim), inset 0 -1.5px 0 -.5px var(--rim2), 0 6px 16px var(--drop); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
-  .btn:active:not(:disabled) { transform: scale(.95); }
-  .btn-primary { width: 100%; padding: 1rem 1.25rem; color: #fff; border-color: rgba(150, 190, 255, .55); background: linear-gradient(180deg, rgba(90, 150, 255, .92), rgba(72, 92, 225, .88)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -2px 6px rgba(255, 255, 255, .18), 0 10px 26px rgba(65, 105, 240, .42); }
+  /* Kaca cair */
+  .glass { background: var(--glass); box-shadow: inset 1px 1px 0 -.5px var(--rim), inset -1px -1px 0 -.5px var(--rim2), 0 8px 30px rgba(0, 0, 0, .28); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+  .glass-button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; }
 
-  .label { display: block; font-size: .875rem; color: var(--muted); margin: 0 0 .5rem .35rem; }
-  .icon-tile { display: grid; place-items: center; flex: none; width: 3.4rem; height: 3.4rem; border-radius: 999px; color: #fff; background: linear-gradient(155deg, var(--a, #86a8ff), var(--b, #5b52e0)); box-shadow: inset 1px 2px 1px -1px rgba(255, 255, 255, .9), inset -1px -2px 3px -1px rgba(255, 255, 255, .45), 0 8px 18px rgba(0, 0, 0, .28); }
-  .tile { display: flex; flex-direction: column; align-items: center; gap: .6rem; text-align: center; padding: 1.15rem .6rem 1rem; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 2rem; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
-  .tile:active { transform: scale(.95); }
-  .chip { border-radius: 999px; border: 1px solid var(--line2); background: var(--input); padding: .25rem .75rem; font-size: 11px; font-weight: 700; }
-
-  /* Menu kapsul di bawah */
-  .tabbar { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); width: min(calc(100% - 24px), 26rem); transform: translateX(-50%); padding: 6px; border-radius: 999px; background: linear-gradient(160deg, var(--card1), var(--bar) 45%, var(--bar)); }
-  .tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .5rem 0 .4rem; font-size: 11px; font-weight: 600; color: var(--muted); border-radius: 999px; }
-  .tab[aria-current="page"] { color: var(--text); }
-  .tab-pill { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); transform: translateX(calc(var(--i) * 100%)); transition: transform .55s cubic-bezier(.34, 1.4, .45, 1), opacity .2s; pointer-events: none; }
-  .tab-pill > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(170deg, rgba(255, 255, 255, .22), var(--on)); box-shadow: inset 1px 1.5px 0 -.5px var(--rim), inset -1px -1.5px 0 -.5px var(--rim2), 0 4px 14px var(--drop); animation: squish .55s ease-out; }
+  .tabbar { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); width: min(calc(100% - 32px), 25rem); transform: translateX(-50%); padding: 5px; border-radius: 999px; }
+  .tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .45rem 0 .35rem; font-size: 11px; font-weight: 600; color: var(--muted); border-radius: 999px; }
+  .tab[aria-current="page"] { color: var(--accent); }
+  .tab-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); transform: translateX(calc(var(--i) * 100%)); transition: transform .5s cubic-bezier(.32, 1.3, .45, 1), opacity .2s; pointer-events: none; }
+  .tab-pill > span { display: block; height: 100%; border-radius: 999px; background: rgba(140, 140, 150, .24); box-shadow: inset 1px 1px 0 -.5px var(--rim), inset -1px -1px 0 -.5px var(--rim2); animation: squish .5s ease-out; }
 
   /* Slider ala iOS */
   input[type="range"] { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; }
-  input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--on); }
-  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 25px; margin-top: -9px; border-radius: 999px; background: linear-gradient(180deg, #fff, #dde6ff); box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
-  input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--on); }
-  input[type="range"]::-moz-range-thumb { width: 38px; height: 25px; border: 0; border-radius: 999px; background: #fff; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--line2); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 999px; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+  input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--line2); }
+  input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #fff; }
 }
 
-@keyframes drift { to { transform: translate(14vmax, 10vmax) scale(1.12); } }
-@keyframes squish { 35% { transform: scale(1.2, .86); } 70% { transform: scale(.95, 1.04); } }
+@keyframes squish { 35% { transform: scale(1.18, .9); } 70% { transform: scale(.97, 1.02); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora i, .tab-pill > span { animation: none; }
-  .tab-pill, .btn, .tile { transition: none; }
+  .tab-pill > span { animation: none; }
+  .tab-pill, .btn { transition: none; }
 }

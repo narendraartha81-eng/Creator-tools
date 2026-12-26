@@ -25,7 +25,6 @@ creator-tools/
 ├── lib/
 │   ├── brat.js  enhance.js  files.js  lobby.js
 │   ├── chat.js  tiktok.js  pinterest.js  video.js
-├── public/banner.svg           # boleh diganti gambarmu
 ├── .env.example
 ├── next.config.mjs
 ├── package.json

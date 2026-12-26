@@ -4,16 +4,14 @@ export function Segmented({ label, options, value, onChange }) {
   return (
     <div>
       {label && <span className="label">{label}</span>}
-      <div className="flex flex-wrap gap-1.5 rounded-[1.7rem] border border-(--line) bg-(--card2) p-1.5 shadow-[inset_0_2px_8px_rgba(0,0,0,.14)]">
+      <div className="flex flex-wrap gap-1 rounded-[1.4rem] bg-(--fill) p-1">
         {options.map(([v, text]) => (
           <button
             key={v}
             type="button"
             aria-pressed={value === v}
             onClick={() => onChange(v)}
-            className={`min-w-[4.5rem] flex-1 rounded-full border px-2 py-2.5 text-sm font-semibold ${
-              value === v ? 'border-(--glow) bg-(--on) shadow-[inset_0_1px_0_var(--rim),0_0_14px_rgba(108,156,255,.5)]' : 'border-transparent bg-(--input)'
-            }`}
+            className={`min-w-[3.5rem] flex-1 rounded-full px-1 py-2 text-sm ${value === v ? 'bg-(--selected) font-semibold shadow-sm' : 'font-medium'}`}
           >
             {text}
           </button>
@@ -53,9 +51,9 @@ export function FileButton({ children, onFile, primary = false, accept = 'image/
 export function ToolLayout({ form, preview }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[420px_minmax(0,1fr)]">
-      <div className="card min-w-0 space-y-4 p-5">{form}</div>
-      <div className="card min-w-0 self-start p-4 lg:sticky lg:top-20">
-        <div className="rounded-[1.6rem] border border-dashed border-(--line2) p-3">{preview}</div>
+      <div className="card min-w-0 space-y-4 p-4">{form}</div>
+      <div className="card min-w-0 self-start p-3 lg:sticky lg:top-20">
+        {preview}
       </div>
     </div>
   );
