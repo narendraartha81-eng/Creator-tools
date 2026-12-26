@@ -1,6 +1,6 @@
 # Creator Tools
 
-Brat Stiker WA, Lobby ML, Lobby FF, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
+Chat iPhone, Brat Stiker WA, Lobby ML, Lobby FF, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
 Next.js (App Router) + Tailwind CSS + Lucide React.
 
 ## Struktur folder
@@ -14,6 +14,7 @@ creator-tools/
 │   ├── layout.jsx
 │   └── page.jsx                # beranda dan navigasi tool
 ├── components/
+│   ├── ChatTool.jsx            # stiker chat ala iPhone
 │   ├── BratTool.jsx
 │   ├── LobbyTool.jsx           # dipakai ML dan FF
 │   ├── PhotoTool.jsx
@@ -23,7 +24,7 @@ creator-tools/
 │   └── ui.jsx
 ├── lib/
 │   ├── brat.js  enhance.js  files.js  lobby.js
-│   ├── tiktok.js  pinterest.js  video.js
+│   ├── chat.js  tiktok.js  pinterest.js  video.js
 ├── public/banner.svg           # boleh diganti gambarmu
 ├── .env.example
 ├── next.config.mjs
