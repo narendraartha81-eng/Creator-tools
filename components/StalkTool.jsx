@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { BadgeCheck, LoaderCircle, Lock, Search } from 'lucide-react';
+import TikTokCard from './TikTokCard';
+import { parseUsername } from '../lib/tiktokprofile';
 
 const short = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat('id-ID');
@@ -9,22 +11,27 @@ const full = new Intl.NumberFormat('id-ID');
 export default function StalkTool() {
   const [input, setInput] = useState('');
   const [profile, setProfile] = useState(null);
+  const [embed, setEmbed] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const search = async (e) => {
     e.preventDefault();
     if (!input.trim() || busy) return;
+    const username = parseUsername(input);
+    if (!username) return setError('Username tidak valid. Contoh: @tiktok');
     setBusy(true);
     setError('');
     setProfile(null);
+    setEmbed(null);
     try {
-      const res = await fetch(`/api/stalk?u=${encodeURIComponent(input.trim())}`);
+      const res = await fetch(`/api/stalk?u=${encodeURIComponent(username)}`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
-      setProfile(json);
-    } catch (err) {
-      setError(err.message || 'Gagal mencari akun. Coba lagi.');
+      if (res.ok) setProfile(json);
+      else if (res.status === 404) setError(json.error);
+      else setEmbed(username); // layanan pencarian ditolak atau sibuk: pakai kartu resmi TikTok
+    } catch {
+      setEmbed(username);
     }
     setBusy(false);
   };
@@ -42,6 +49,14 @@ export default function StalkTool() {
         </button>
         {error && <p role="alert" className="text-sm text-(--muted)">{error}</p>}
       </form>
+
+      {embed && (
+        <div className="card space-y-3 p-2">
+          <TikTokCard username={embed} />
+          <p className="px-2 text-xs text-(--muted)">Kartu resmi dari TikTok. Akun privat atau di bawah umur tidak bisa ditampilkan.</p>
+          <a className="btn w-full" href={`https://www.tiktok.com/@${embed}`} target="_blank" rel="noreferrer">Buka di TikTok</a>
+        </div>
+      )}
 
       {profile && (
         <article className="card fade-up p-5 text-center">
