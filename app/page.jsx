@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, Moon, Music, Pin, Search, Smile, Sun } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
 import Mp3Tool from '../components/Mp3Tool';
+import NoteChatTool from '../components/NoteChatTool';
 import NotifTool from '../components/NotifTool';
 import PhotoTool from '../components/PhotoTool';
 import PinterestTool from '../components/PinterestTool';
@@ -17,6 +18,7 @@ import { Segmented } from '../components/ui';
 
 const GROUPS = ['Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
+  { id: 'catatan', group: 0, name: 'Chat TikTok', short: 'Balasan catatan ala JJ, 2 versi', desc: 'Ganti foto profil, teks, dan balasannya.', Icon: MessagesSquare, View: NoteChatTool },
   { id: 'tanya', group: 0, name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
   { id: 'chat', group: 0, name: 'Chat iPhone', short: 'Stiker kutipan bergaya iOS', desc: 'Ketik pesan, jadikan stiker chat bergaya iPhone.', Icon: MessageCircle, View: ChatTool },
   { id: 'notif', group: 0, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
@@ -41,6 +43,7 @@ export default function Page() {
   const [query, setQuery] = useState('');
   const [light, setLight] = useState(false);
   const [intro, setIntro] = useState(true);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash.slice(1));
@@ -83,6 +86,8 @@ export default function Page() {
       .catch(() => {});
   };
 
+  /* konten naik pelan setelah animasi pembuka */
+  const enter = shown ? 'fade-up' : 'fade-wait';
   const tool = TOOLS.find((t) => t.id === route);
   const isDownloader = DOWNLOADERS.some(([id]) => id === route);
   const tab = TABS.findIndex((t) => t.id === (isDownloader ? 'tiktok' : tool ? route : ''));
@@ -90,7 +95,7 @@ export default function Page() {
 
   return (
     <>
-      {intro && <Splash name="Relic" onDone={() => setIntro(false)} />}
+      {intro && <Splash name="Relic" onLeave={() => setShown(true)} onDone={() => { setIntro(false); setShown(true); }} />}
       {tool && (
         <header className="navbar">
           <div className="mx-auto grid h-16 max-w-5xl grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 px-4">
@@ -116,7 +121,7 @@ export default function Page() {
                 <span key={String(light)} className="theme-icon">{light ? <Moon size={20} /> : <Sun size={20} />}</span>
               </button>
             </div>
-            <label className="flex h-11 items-center gap-2.5 rounded-full bg-(--fill) px-4 text-(--muted) focus-within:outline-2 focus-within:outline-(--accent)">
+            <label className={`${enter} flex h-11 items-center gap-2.5 rounded-full bg-(--fill) px-4 text-(--muted) focus-within:outline-2 focus-within:outline-(--accent)`}>
               <Search size={18} />
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari alat" aria-label="Cari alat" className="min-w-0 flex-1 bg-transparent text-(--text) outline-none" />
             </label>
@@ -125,7 +130,7 @@ export default function Page() {
                 const rows = list.filter((t) => t.group === g);
                 if (!rows.length) return null;
                 return (
-                  <section key={title}>
+                  <section key={title} className={enter} style={{ '--d': g + 1 }}>
                     <h2 className="mb-2 px-4 text-sm font-semibold text-(--muted)">{title}</h2>
                     <div className="group">
                       {rows.map((t) => (
@@ -148,20 +153,22 @@ export default function Page() {
             {!list.length && <p className="mt-6 text-center text-sm text-(--muted)">Tidak ada alat bernama “{query.trim()}”.</p>}
           </>
         ) : (
-          <div className="pt-4">
-            <p className="mb-4 text-center text-sm text-(--muted)">{tool.desc}</p>
+          <div key={route} className="pt-4">
+            <p className={`${enter} mb-4 text-center text-sm text-(--muted)`}>{tool.desc}</p>
             {isDownloader && (
               <div className="mx-auto mb-4 max-w-xl">
                 <Segmented value={route} onChange={go} options={DOWNLOADERS} />
               </div>
             )}
-            <tool.View />
+            <div className={enter} style={{ '--d': 1 }}>
+              <tool.View />
+            </div>
           </div>
         )}
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.7, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.8, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className="glass tabbar" aria-label="Menu utama">

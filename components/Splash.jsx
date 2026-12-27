@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 /* Animasi pembuka: nama muncul, lalu berpindah ke posisi judul beranda */
-export default function Splash({ name, onDone }) {
+export default function Splash({ name, onLeave, onDone }) {
   const overlay = useRef(null);
   const mark = useRef(null);
   const leave = useRef(() => {});
@@ -29,6 +29,7 @@ export default function Splash({ name, onDone }) {
         mark.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
       }
       overlay.current.classList.add('splash-out');
+      onLeave?.();
       end = setTimeout(onDone, 640);
     };
     const start = setTimeout(() => leave.current(), 1350);

@@ -62,7 +62,7 @@ export default function ChatTool() {
           <button className="btn btn-primary" onClick={download}>Download PNG</button>
           <button className="btn w-full" onClick={share}>Bagikan ke WhatsApp</button>
           {message && <p role="status" className="text-sm text-(--muted)">{message}</p>}
-          <p className="text-xs text-(--muted)">Stiker untuk seru-seruan, ada label “chat buatan”. Bentuk emoji mengikuti HP kamu.</p>
+          <p className="text-xs text-(--muted)">Stiker untuk seru-seruan, ada penanda “simulasi” di pojok kanan bawah. Bentuk emoji mengikuti HP kamu.</p>
         </>
       }
       preview={<canvas ref={canvas} width={OUT_W} height={OUT_H} className="mx-auto block h-auto w-full max-w-[360px] rounded-[1.4rem]" />}

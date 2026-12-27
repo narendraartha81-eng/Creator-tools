@@ -63,7 +63,7 @@ export default function NotifTool() {
           <button className="btn btn-primary" onClick={download}>Download PNG</button>
           <button className="btn w-full" onClick={share}>Bagikan</button>
           {message && <p role="status" className="text-sm text-(--muted)">{message}</p>}
-          <p className="text-xs text-(--muted)">Untuk konten hiburan. Ada label “buatan Relic” di kartu notifnya.</p>
+          <p className="text-xs text-(--muted)">Untuk konten hiburan. Ada penanda “simulasi” kecil di pojok kanan bawah.</p>
         </>
       }
       preview={<canvas ref={canvas} width={W} height={H} className="mx-auto block h-auto w-full max-w-[360px] rounded-xl" />}

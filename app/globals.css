@@ -88,6 +88,13 @@ body {
 @keyframes theme-icon { from { opacity: 0; transform: rotate(-120deg) scale(.4); } }
 @media (prefers-reduced-motion: reduce) { .theme-icon { animation: none; } }
 
+/* Fade up */
+.fade-up { animation: fade-up .65s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--d, 0) * 90ms); }
+@keyframes fade-up { from { opacity: 0; transform: translateY(22px); } }
+.fade-wait { opacity: 0; animation: fade-safety 0s 6s forwards; }
+@keyframes fade-safety { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } .fade-wait { opacity: 1; } }
+
 @keyframes letter-up { from { transform: translateY(105%); } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes fade-out { to { opacity: 0; } }
