@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -13,6 +13,7 @@ import PhotoTool from '../components/PhotoTool';
 import PinterestTool from '../components/PinterestTool';
 import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
+import StalkTool from '../components/StalkTool';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
@@ -24,6 +25,7 @@ const TOOLS = [
   { id: 'notif', group: 0, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
   { id: 'brat', group: 0, name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
   { id: 'foto', group: 0, name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
+  { id: 'stalk', group: 1, name: 'TikTok Stalker', short: 'Cek pengikut, mengikuti, dan suka', desc: 'Ketik username, lihat data publik akunnya.', Icon: UserSearch, View: StalkTool },
   { id: 'tiktok', group: 1, name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
   { id: 'pinterest', group: 1, name: 'Pinterest', short: 'Foto dan video pin', desc: 'Tempel link pin, unduh foto atau videonya.', Icon: Pin, View: PinterestTool },
   { id: 'mp3', group: 1, name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
@@ -44,6 +46,8 @@ export default function Page() {
   const [light, setLight] = useState(false);
   const [intro, setIntro] = useState(true);
   const [shown, setShown] = useState(false);
+  const [drag, setDrag] = useState(null); // posisi gelembung menu saat digeser
+  const press = useRef(null);
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash.slice(1));
@@ -91,6 +95,35 @@ export default function Page() {
   const tool = TOOLS.find((t) => t.id === route);
   const isDownloader = DOWNLOADERS.some(([id]) => id === route);
   const tab = TABS.findIndex((t) => t.id === (isDownloader ? 'tiktok' : tool ? route : ''));
+  const active = drag === null ? tab : Math.round(drag);
+
+  /* Geser gelembung menu bawah dengan jari, lepas untuk pindah halaman */
+  const indexAt = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    return Math.min(Math.max((e.clientX - box.left - 5) / ((box.width - 10) / TABS.length) - 0.5, 0), TABS.length - 1);
+  };
+  const pressTab = (e) => {
+    press.current = { x: e.clientX, moved: false };
+  };
+  const slideTab = (e) => {
+    if (!press.current) return;
+    if (!press.current.moved) {
+      if (Math.abs(e.clientX - press.current.x) < 6) return;
+      press.current.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    setDrag(indexAt(e));
+  };
+  const releaseTab = (e) => {
+    if (press.current?.moved) go(TABS[Math.round(indexAt(e))].id);
+    press.current = null;
+    setDrag(null);
+  };
+  const cancelTab = () => {
+    press.current = null;
+    setDrag(null);
+  };
+
   const list = TOOLS.filter((t) => `${t.name} ${t.short}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
@@ -168,15 +201,15 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.8, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.9, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
-      <nav className="glass tabbar" aria-label="Menu utama">
-        <span className="tab-pill" style={{ '--i': Math.max(tab, 0), opacity: tab < 0 ? 0 : 1 }}>
+      <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>
+        <span className="tab-pill" style={{ '--i': drag ?? Math.max(tab, 0), opacity: active < 0 ? 0 : 1 }}>
           <span key={tab} />
         </span>
         {TABS.map((t, i) => (
-          <button key={t.label} className="tab" aria-current={i === tab ? 'page' : undefined} onClick={() => go(t.id)}>
+          <button key={t.label} className="tab" aria-current={i === tab ? 'page' : undefined} data-on={i === active ? '' : undefined} onClick={() => go(t.id)}>
             <t.Icon size={21} />
             {t.label}
           </button>
