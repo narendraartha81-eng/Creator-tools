@@ -3,7 +3,17 @@
 import { useState } from 'react';
 import { BadgeCheck, LoaderCircle, Lock, Search } from 'lucide-react';
 import TikTokCard from './TikTokCard';
-import { parseUsername } from '../lib/tiktokprofile';
+import { normalizeProfile, parseUsername } from '../lib/tiktokprofile';
+
+/* Kalau server web ditolak, HP pengguna mencoba bertanya sendiri ke layanan yang sama */
+async function askDirectly(username) {
+  try {
+    const res = await fetch(`https://www.tikwm.com/api/user/info?${new URLSearchParams({ unique_id: username })}`, { signal: AbortSignal.timeout(8000) });
+    return res.ok ? normalizeProfile(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}
 
 const short = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat('id-ID');
@@ -14,6 +24,13 @@ export default function StalkTool() {
   const [embed, setEmbed] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  /* coba langsung dari HP, terakhir pakai kartu resmi TikTok */
+  const fallback = async (username) => {
+    const found = await askDirectly(username);
+    if (found) setProfile(found);
+    else setEmbed(username);
+  };
 
   const search = async (e) => {
     e.preventDefault();
@@ -29,9 +46,9 @@ export default function StalkTool() {
       const json = await res.json();
       if (res.ok) setProfile(json);
       else if (res.status === 404) setError(json.error);
-      else setEmbed(username); // layanan pencarian ditolak atau sibuk: pakai kartu resmi TikTok
+      else await fallback(username);
     } catch {
-      setEmbed(username);
+      await fallback(username);
     }
     setBusy(false);
   };
@@ -53,7 +70,7 @@ export default function StalkTool() {
       {embed && (
         <div className="card space-y-3 p-2">
           <TikTokCard username={embed} />
-          <p className="px-2 text-xs text-(--muted)">Kartu resmi dari TikTok. Akun privat atau di bawah umur tidak bisa ditampilkan.</p>
+          <p className="px-2 text-xs text-(--muted)">Kartu resmi dari TikTok, bisa makan waktu di sinyal lambat. Kalau tetap putih, tekan Buka di TikTok. Akun privat atau di bawah umur tidak bisa ditampilkan.</p>
           <a className="btn w-full" href={`https://www.tiktok.com/@${embed}`} target="_blank" rel="noreferrer">Buka di TikTok</a>
         </div>
       )}
