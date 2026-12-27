@@ -82,6 +82,12 @@ body {
   input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #fff; }
 }
 
+/* Ganti malam ke siang */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-icon { display: grid; animation: theme-icon .7s cubic-bezier(.34, 1.4, .5, 1) both; }
+@keyframes theme-icon { from { opacity: 0; transform: rotate(-120deg) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .theme-icon { animation: none; } }
+
 @keyframes letter-up { from { transform: translateY(105%); } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } }
 @keyframes fade-out { to { opacity: 0; } }

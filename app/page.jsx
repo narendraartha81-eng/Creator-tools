@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Crosshair, Download, Eraser, Gamepad2, ImageUp, LayoutGrid, MessageCircle, Moon, Pin, Play, Search, Smile, Sun } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { Bell, ChevronLeft, ChevronRight, Crosshair, Download, Eraser, Gamepad2, ImageUp, LayoutGrid, MessageCircle, Moon, Music, Pin, Play, Search, Smile, Sun } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
 import JJTool from '../components/JJTool';
 import LobbyTool from '../components/LobbyTool';
+import Mp3Tool from '../components/Mp3Tool';
+import NotifTool from '../components/NotifTool';
 import PhotoTool from '../components/PhotoTool';
 import PinterestTool from '../components/PinterestTool';
 import Splash from '../components/Splash';
@@ -17,12 +20,14 @@ const GROUPS = ['Stiker dan foto', 'Game', 'Video dan unduhan'];
 const TOOLS = [
   { id: 'jj', group: 0, name: 'Thumbnail JJ', short: 'Bahan JJ ala “Seberapa Peak?”', desc: 'Pilih gambar, ganti teksnya, jadikan bahan JJ.', Icon: Play, View: JJTool },
   { id: 'chat', group: 0, name: 'Chat iPhone', short: 'Stiker kutipan bergaya iOS', desc: 'Ketik pesan, jadikan stiker chat bergaya iPhone.', Icon: MessageCircle, View: ChatTool },
+  { id: 'notif', group: 0, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
   { id: 'brat', group: 0, name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
   { id: 'foto', group: 0, name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
   { id: 'ml', group: 1, name: 'Lobby ML', short: 'Ganti nama dan role', desc: 'Ambil gambar lobby dari galeri, ubah nama dan role.', Icon: Gamepad2, View: () => <LobbyTool key="ml" game="ml" /> },
   { id: 'ff', group: 1, name: 'Lobby FF', short: 'Ganti nama pemain', desc: 'Ambil gambar lobby atau karakter, ubah namanya.', Icon: Crosshair, View: () => <LobbyTool key="ff" game="ff" /> },
   { id: 'tiktok', group: 2, name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
   { id: 'pinterest', group: 2, name: 'Pinterest', short: 'Foto dan video pin', desc: 'Tempel link pin, unduh foto atau videonya.', Icon: Pin, View: PinterestTool },
+  { id: 'mp3', group: 2, name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
   { id: 'capcut', group: 2, name: 'Watermark CapCut', short: 'Bersihkan videomu sendiri', desc: 'Hapus watermark dan penutup CapCut di video buatanmu.', Icon: Eraser, View: CapCutTool },
 ];
 const TABS = [
@@ -56,12 +61,29 @@ export default function Page() {
     window.location.hash = id;
     window.scrollTo(0, 0);
   };
-  const toggleTheme = () => {
-    const next = document.documentElement.classList.toggle('light');
-    setLight(next);
-    try {
-      localStorage.setItem('light', next ? '1' : '0');
-    } catch {}
+  const toggleTheme = (event) => {
+    const apply = () => {
+      const next = document.documentElement.classList.toggle('light');
+      flushSync(() => setLight(next));
+      try {
+        localStorage.setItem('light', next ? '1' : '0');
+      } catch {}
+    };
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    /* Tema baru menyebar melingkar dari tombol */
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    document
+      .startViewTransition(apply)
+      .ready.then(() =>
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' }
+        )
+      )
+      .catch(() => {});
   };
 
   const tool = TOOLS.find((t) => t.id === route);
@@ -94,7 +116,7 @@ export default function Page() {
                 <p className={`text-[13px] text-(--muted) transition-opacity duration-300 ${intro ? 'opacity-0' : ''}`}>Developer: Naren</p>
               </div>
               <button onClick={toggleTheme} aria-label="Ganti tema" className="glass glass-button flex-none">
-                {light ? <Moon size={20} /> : <Sun size={20} />}
+                <span key={String(light)} className="theme-icon">{light ? <Moon size={20} /> : <Sun size={20} />}</span>
               </button>
             </div>
             <label className="flex h-11 items-center gap-2.5 rounded-full bg-(--fill) px-4 text-(--muted) focus-within:outline-2 focus-within:outline-(--accent)">
@@ -142,7 +164,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.5, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.6, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className="glass tabbar" aria-label="Menu utama">
