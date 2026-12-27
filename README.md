@@ -1,6 +1,6 @@
 # Relic
 
-Thumbnail JJ, Notif Layar Kunci, MP4 ke MP3, Chat iPhone, Brat Stiker WA, Lobby ML, Lobby FF, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
+Kartu Pertanyaan, Notif Layar Kunci, MP4 ke MP3, Chat iPhone, Brat Stiker WA, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
 Next.js (App Router) + Tailwind CSS + Lucide React.
 
 ## Struktur folder
@@ -16,14 +16,14 @@ relic/
 ├── components/
 │   ├── ChatTool.jsx            # stiker chat ala iPhone
 │   ├── BratTool.jsx
-│   ├── LobbyTool.jsx           # dipakai ML dan FF
+│   ├── QuestionTool.jsx
 │   ├── PhotoTool.jsx
 │   ├── TikTokTool.jsx
 │   ├── PinterestTool.jsx
 │   ├── CapCutTool.jsx
 │   └── ui.jsx
 ├── lib/
-│   ├── brat.js  enhance.js  files.js  lobby.js
+│   ├── brat.js  enhance.js  files.js  question.js
 │   ├── chat.js  tiktok.js  pinterest.js  video.js
 ├── .env.example
 ├── next.config.mjs

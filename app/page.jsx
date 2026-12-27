@@ -2,33 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Bell, ChevronLeft, ChevronRight, Crosshair, Download, Eraser, Gamepad2, ImageUp, LayoutGrid, MessageCircle, Moon, Music, Pin, Play, Search, Smile, Sun } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, Moon, Music, Pin, Search, Smile, Sun } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
-import JJTool from '../components/JJTool';
-import LobbyTool from '../components/LobbyTool';
 import Mp3Tool from '../components/Mp3Tool';
 import NotifTool from '../components/NotifTool';
 import PhotoTool from '../components/PhotoTool';
 import PinterestTool from '../components/PinterestTool';
+import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
-const GROUPS = ['Stiker dan foto', 'Game', 'Video dan unduhan'];
+const GROUPS = ['Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
-  { id: 'jj', group: 0, name: 'Thumbnail JJ', short: 'Bahan JJ ala “Seberapa Peak?”', desc: 'Pilih gambar, ganti teksnya, jadikan bahan JJ.', Icon: Play, View: JJTool },
+  { id: 'tanya', group: 0, name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
   { id: 'chat', group: 0, name: 'Chat iPhone', short: 'Stiker kutipan bergaya iOS', desc: 'Ketik pesan, jadikan stiker chat bergaya iPhone.', Icon: MessageCircle, View: ChatTool },
   { id: 'notif', group: 0, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
   { id: 'brat', group: 0, name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
   { id: 'foto', group: 0, name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
-  { id: 'ml', group: 1, name: 'Lobby ML', short: 'Ganti nama dan role', desc: 'Ambil gambar lobby dari galeri, ubah nama dan role.', Icon: Gamepad2, View: () => <LobbyTool key="ml" game="ml" /> },
-  { id: 'ff', group: 1, name: 'Lobby FF', short: 'Ganti nama pemain', desc: 'Ambil gambar lobby atau karakter, ubah namanya.', Icon: Crosshair, View: () => <LobbyTool key="ff" game="ff" /> },
-  { id: 'tiktok', group: 2, name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
-  { id: 'pinterest', group: 2, name: 'Pinterest', short: 'Foto dan video pin', desc: 'Tempel link pin, unduh foto atau videonya.', Icon: Pin, View: PinterestTool },
-  { id: 'mp3', group: 2, name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
-  { id: 'capcut', group: 2, name: 'Watermark CapCut', short: 'Bersihkan videomu sendiri', desc: 'Hapus watermark dan penutup CapCut di video buatanmu.', Icon: Eraser, View: CapCutTool },
+  { id: 'tiktok', group: 1, name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
+  { id: 'pinterest', group: 1, name: 'Pinterest', short: 'Foto dan video pin', desc: 'Tempel link pin, unduh foto atau videonya.', Icon: Pin, View: PinterestTool },
+  { id: 'mp3', group: 1, name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
+  { id: 'capcut', group: 1, name: 'Watermark CapCut', short: 'Bersihkan videomu sendiri', desc: 'Hapus watermark dan penutup CapCut di video buatanmu.', Icon: Eraser, View: CapCutTool },
 ];
 const TABS = [
   { id: '', label: 'Beranda', Icon: LayoutGrid },
@@ -164,7 +161,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.6, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.7, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className="glass tabbar" aria-label="Menu utama">
