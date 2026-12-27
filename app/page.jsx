@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Crosshair, Download, Eraser, Gamepad2, ImageUp, LayoutGrid, MessageCircle, Moon, Pin, Search, Smile, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crosshair, Download, Eraser, Gamepad2, ImageUp, LayoutGrid, MessageCircle, Moon, Pin, Play, Search, Smile, Sun } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
+import JJTool from '../components/JJTool';
 import LobbyTool from '../components/LobbyTool';
 import PhotoTool from '../components/PhotoTool';
 import PinterestTool from '../components/PinterestTool';
@@ -14,6 +15,7 @@ import { Segmented } from '../components/ui';
 
 const GROUPS = ['Stiker dan foto', 'Game', 'Video dan unduhan'];
 const TOOLS = [
+  { id: 'jj', group: 0, name: 'Thumbnail JJ', short: 'Bahan JJ ala “Seberapa Peak?”', desc: 'Pilih gambar, ganti teksnya, jadikan bahan JJ.', Icon: Play, View: JJTool },
   { id: 'chat', group: 0, name: 'Chat iPhone', short: 'Stiker kutipan bergaya iOS', desc: 'Ketik pesan, jadikan stiker chat bergaya iPhone.', Icon: MessageCircle, View: ChatTool },
   { id: 'brat', group: 0, name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
   { id: 'foto', group: 0, name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
@@ -140,7 +142,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.4, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.5, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className="glass tabbar" aria-label="Menu utama">
