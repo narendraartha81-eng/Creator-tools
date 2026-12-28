@@ -118,9 +118,9 @@ body {
 
 /* huruf untuk kartu teks (Roboto, lisensi OFL) */
 @font-face {
-  font-family: RelicLaptop;
+  font-family: RelicNick;
   font-weight: 700;
-  src: url('/fonts/relic-laptop.woff') format('woff');
+  src: url('/fonts/relic-nick.woff') format('woff');
 }
 @font-face {
   font-family: RelicGrunge;

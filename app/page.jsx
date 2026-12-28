@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, Crosshair, Gamepad2, Laptop, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -15,15 +15,14 @@ import PinterestTool from '../components/PinterestTool';
 import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
 import StalkTool from '../components/StalkTool';
-import { GrungeTool, LaptopTool, LobbyChatTool, LobbyFFTool } from '../components/TextTools';
+import EraseTool from '../components/EraseTool';
+import { GrungeTool, LobbyFFTool } from '../components/TextTools';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
 const GROUPS = ['Lobby dan teks', 'Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
   { id: 'ff', group: 0, name: 'Lobby FF', short: '6 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
-  { id: 'lobi', group: 0, name: 'Chat Lobby', short: 'Gaya chat lobi game, 2 versi', desc: 'Pilih foto, ganti nama dan isi chatnya.', Icon: Gamepad2, View: LobbyChatTool },
-  { id: 'laptop', group: 0, name: 'Teks di Laptop', short: 'Tulisanmu di layar laptop miring', desc: 'Ketik teksnya, langsung tampil di layar.', Icon: Laptop, View: LaptopTool },
   { id: 'grunge', group: 0, name: 'Teks Grunge', short: 'Huruf hitam kasar, latar putih', desc: 'Ketik kata-katamu per baris.', Icon: Type, View: GrungeTool },
   { id: 'catatan', group: 1, name: 'Chat TikTok', short: 'Balasan catatan ala JJ, 2 versi', desc: 'Ganti foto profil, teks, dan balasannya.', Icon: MessagesSquare, View: NoteChatTool },
   { id: 'tanya', group: 1, name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
@@ -31,6 +30,7 @@ const TOOLS = [
   { id: 'notif', group: 1, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
   { id: 'brat', group: 1, name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
   { id: 'foto', group: 1, name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
+  { id: 'hapuswm', group: 1, name: 'Hapus WM Foto', short: 'Hapus tulisan watermark di foto', desc: 'Pilih foto, kotaki watermarknya.', Icon: Eraser, View: EraseTool },
   { id: 'igstalk', group: 2, name: 'Instagram Stalker', short: 'Lihat pengikut dan postingan', desc: 'Ketik username, lihat profil publiknya.', Icon: AtSign, View: InstaStalkTool },
   { id: 'stalk', group: 2, name: 'TikTok Stalker', short: 'Cek pengikut, mengikuti, dan suka', desc: 'Ketik username, lihat data publik akunnya.', Icon: UserSearch, View: StalkTool },
   { id: 'tiktok', group: 2, name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
@@ -208,7 +208,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.14, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.15, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>

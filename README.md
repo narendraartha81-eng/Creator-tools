@@ -1,6 +1,6 @@
 # Relic
 
-Lobby FF, Chat Lobby, Teks di Laptop, Teks Grunge, Instagram Stalker, TikTok Stalker, Chat TikTok (2 versi), Kartu Pertanyaan, Notif Layar Kunci, MP4 ke MP3, Chat iPhone, Brat Stiker WA, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
+Lobby FF, Hapus WM Foto, Teks Grunge, Instagram Stalker, TikTok Stalker, Chat TikTok (2 versi), Kartu Pertanyaan, Notif Layar Kunci, MP4 ke MP3, Chat iPhone, Brat Stiker WA, Foto HD & 4K, TikTok Downloader, Pinterest Downloader, dan Hapus Watermark CapCut.
 Next.js (App Router) + Tailwind CSS + Lucide React.
 
 ## Struktur folder

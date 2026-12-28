@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { renderGrunge, renderLaptop, renderLobby, W, H } from '../lib/textcards';
-import { loadImage, saveBlob, toBlob } from '../lib/files';
-import { FileButton, Segmented, ToolLayout } from './ui';
+import { renderGrunge, W, H } from '../lib/textcards';
+import { saveBlob, toBlob } from '../lib/files';
+import { ToolLayout } from './ui';
 
 /* gambar ulang setiap isian berubah, setelah huruf selesai dimuat */
 function useCanvas(render, data) {
   const canvas = useRef(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const fonts = Promise.all(['700 100px RelicLaptop', '900 100px RelicGrunge', '400 56px Roboto'].map((f) => document.fonts.load(f).catch(() => {})));
+    const fonts = Promise.all(['700 100px RelicNick', '900 100px RelicGrunge', '400 56px Roboto'].map((f) => document.fonts.load(f).catch(() => {})));
     Promise.race([fonts, new Promise((r) => setTimeout(r, 4000))]).then(() => setReady(true));
   }, []);
   useEffect(() => {
@@ -53,42 +53,6 @@ const Field = ({ label, value, onChange, max }) => (
   </label>
 );
 
-export function LobbyChatTool() {
-  const [o, setO] = useState({ version: 'v1', title: 'MABAR RANK', name: 'Cyaa?', level: '407', gender: 'f', photo: null, messages: ['mabar gak nichh??', 'jago bgt loh', 'when yh bisa mabar', 'need duo ngga?'] });
-  const [error, setError] = useState('');
-  const set = (key) => (value) => setO((v) => ({ ...v, [key]: value }));
-  const canvas = useCanvas(renderLobby, o);
-  const pick = async (file) => {
-    try {
-      setError('');
-      set('photo')(await loadImage(file));
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-  return (
-    <Layout canvas={canvas} file="chat-lobi.png">
-      <Segmented label="Versi" value={o.version} onChange={set('version')} options={[['v1', 'V1'], ['v2', 'V2']]} />
-      <FileButton primary={!o.photo} onFile={pick}>{o.photo ? 'Ganti foto profil' : 'Pilih foto profil dari galeri'}</FileButton>
-      {error && <p role="alert" className="text-sm text-(--muted)">{error}</p>}
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Nama" value={o.name} onChange={set('name')} max={20} />
-        {o.version === 'v1' && <Field label="Angka emas" value={o.level} onChange={set('level')} max={5} />}
-      </div>
-      <Segmented label="Simbol" value={o.gender} onChange={set('gender')} options={[['f', '♀'], ['m', '♂'], ['none', 'Tanpa']]} />
-      <Field label="Judul atas" value={o.title} onChange={set('title')} max={18} />
-      {o.messages.map((text, i) => (
-        <Field key={i} label={`Chat ${i + 1}`} value={text} max={48} onChange={(value) => set('messages')(o.messages.map((m, j) => (j === i ? value : m)))} />
-      ))}
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn" disabled={o.messages.length >= 4} onClick={() => set('messages')([...o.messages, 'halo'])}>+ Chat</button>
-        <button type="button" className="btn" disabled={o.messages.length <= 1} onClick={() => set('messages')(o.messages.slice(0, -1))}>Hapus chat</button>
-      </div>
-      <p className="text-xs text-(--muted)">Ada penanda “simulasi” kecil di pojok kanan.</p>
-    </Layout>
-  );
-}
-
 function TextOnly({ render, file, start, hint }) {
   const [o, setO] = useState({ text: start });
   const canvas = useCanvas(render, o);
@@ -103,17 +67,16 @@ function TextOnly({ render, file, start, hint }) {
   );
 }
 
-export const LaptopTool = () => <TextOnly render={renderLaptop} file="teks-laptop.png" start={'GAUSAH SOK\nMANTEP, YANG\nMANTEP AJA\nGUE CUEKIN'} hint="Tekan Enter untuk pindah baris. Ukuran huruf menyesuaikan." />;
 export const GrungeTool = () => <TextOnly render={renderGrunge} file="teks-grunge.png" start={'DUA JARI\nBUKAN\nDUA ORANG\nSATU HATI'} hint="Tekan Enter untuk pindah baris." />;
 
 /* ---------- Lobby FF: foto lobi asli, hanya nama yang ditulis ---------- */
 
-const bar = [{ x: 420, y: 1529, w: 340 }];
+const bar = [{ x: 565, y: 1529, w: 340 }]; /* nick di tengah bar, seperti di game */
 const SCENES = [
   bar,
-  [{ x: 428, y: 1593, w: 320 }],
+  [{ x: 571, y: 1593, w: 330 }],
   bar,
-  [{ x: 100, y: 1530, w: 320 }, { x: 760, y: 1390, w: 300 }],
+  [{ x: 240, y: 1530, w: 320 }, { x: 902, y: 1390, w: 300 }],
   bar,
   bar,
 ].map((slots, i) => ({ id: i + 1, slots }));
@@ -124,12 +87,13 @@ function renderLobbyFF(canvas, { img, slots, names }) {
   canvas.height = img.naturalHeight;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, 0, 0);
-  ctx.font = '700 46px RelicLaptop, sans-serif';
+  ctx.font = '700 46px RelicNick, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#fff';
-  ctx.shadowColor = 'rgba(0,0,0,.7)';
-  ctx.shadowBlur = 4;
-  ctx.shadowOffsetY = 2;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f2bb55';
+  ctx.shadowColor = 'rgba(0,0,0,.85)';
+  ctx.shadowBlur = 2;
+  ctx.shadowOffsetY = 3;
   slots.forEach((slot, i) => ctx.fillText(names[i], slot.x, slot.y, slot.w));
 }
 
