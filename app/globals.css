@@ -115,3 +115,15 @@ body {
   .tab-pill > span { animation: none; }
   .tab-pill, .btn { transition: none; }
 }
+
+/* huruf untuk kartu teks (Roboto, lisensi OFL) */
+@font-face {
+  font-family: RelicLaptop;
+  font-weight: 700;
+  src: url('/fonts/relic-laptop.woff') format('woff');
+}
+@font-face {
+  font-family: RelicGrunge;
+  font-weight: 900;
+  src: url('/fonts/relic-grunge.woff') format('woff');
+}
