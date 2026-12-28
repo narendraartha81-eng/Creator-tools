@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, Flame, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -14,11 +14,13 @@ import PinterestTool from '../components/PinterestTool';
 import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
 import StalkTool from '../components/StalkTool';
+import StreakTool from '../components/StreakTool';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
 const GROUPS = ['Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
+  { id: 'streak', group: 0, name: 'Kartu Streak', short: 'Api, foto, dan jumlah hari bisa diganti', desc: 'Pilih warna api, pasang foto, isi jumlah harinya.', Icon: Flame, View: StreakTool },
   { id: 'catatan', group: 0, name: 'Chat TikTok', short: 'Balasan catatan ala JJ, 2 versi', desc: 'Ganti foto profil, teks, dan balasannya.', Icon: MessagesSquare, View: NoteChatTool },
   { id: 'tanya', group: 0, name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
   { id: 'chat', group: 0, name: 'Chat iPhone', short: 'Stiker kutipan bergaya iOS', desc: 'Ketik pesan, jadikan stiker chat bergaya iPhone.', Icon: MessageCircle, View: ChatTool },
@@ -201,7 +203,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.9.2, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.10, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>
