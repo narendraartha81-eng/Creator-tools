@@ -5,12 +5,21 @@ import { renderNotif, W, H } from '../lib/notif';
 import { loadImage, saveBlob, toBlob } from '../lib/files';
 import { FileButton, ToolLayout } from './ui';
 
+const MAX = 5;
+
 export default function NotifTool() {
   const canvas = useRef(null);
-  const [o, setO] = useState({ clock: '06:03', name: 'Nama Kontak', text: 'Halo, lagi apa?', when: 'now', wallpaper: null });
+  const nextId = useRef(2);
+  const [o, setO] = useState({ clock: '06:03', wallpaper: null, items: [{ id: 1, name: 'Nama Kontak', text: 'Halo, lagi apa?', when: 'now' }] });
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
   const set = (key) => (value) => setO((v) => ({ ...v, [key]: value }));
+  const change = (id, key, value) => setO((v) => ({ ...v, items: v.items.map((item) => (item.id === id ? { ...item, [key]: value } : item)) }));
+  const add = () => {
+    const id = nextId.current++;
+    setO((v) => ({ ...v, items: [...v.items, { id, name: v.items.at(-1).name, text: 'Pesan baru', when: 'now' }] }));
+  };
+  const remove = (id) => setO((v) => ({ ...v, items: v.items.filter((item) => item.id !== id) }));
 
   useEffect(() => {
     const fonts = Promise.all(['700 290px Inter', '600 42px Inter', '400 42px Inter'].map((f) => document.fonts.load(f).catch(() => {})));
@@ -38,26 +47,27 @@ export default function NotifTool() {
       if (e.name !== 'AbortError') setMessage('Browser ini belum bisa membagikan gambar. Pakai Download.');
     }
   };
-  const field = (label, key, max) => (
-    <label className="block min-w-0">
-      <span className="label">{label}</span>
-      <input className="input" maxLength={max} value={o[key]} onChange={(e) => set(key)(e.target.value)} />
-    </label>
-  );
 
   return (
     <ToolLayout
       form={
         <>
-          <div className="grid grid-cols-2 gap-3">
-            {field('Jam', 'clock', 5)}
-            {field('Waktu notif', 'when', 10)}
-          </div>
-          {field('Nama kontak', 'name', 28)}
           <label className="block">
-            <span className="label">Isi pesan</span>
-            <textarea className="input min-h-24" maxLength={160} value={o.text} onChange={(e) => set('text')(e.target.value)} />
+            <span className="label">Jam</span>
+            <input className="input" maxLength={5} value={o.clock} onChange={(e) => set('clock')(e.target.value)} />
           </label>
+          {o.items.map((item, i) => (
+            <fieldset key={item.id} className="space-y-2 rounded-2xl border border-(--line) p-3">
+              <legend className="label px-1">Chat {i + 1}</legend>
+              <div className="grid grid-cols-[1fr_6rem] gap-2">
+                <input className="input min-w-0" aria-label={`Nama chat ${i + 1}`} maxLength={28} value={item.name} onChange={(e) => change(item.id, 'name', e.target.value)} />
+                <input className="input min-w-0" aria-label={`Waktu chat ${i + 1}`} maxLength={10} value={item.when} onChange={(e) => change(item.id, 'when', e.target.value)} />
+              </div>
+              <textarea className="input min-h-16" aria-label={`Isi chat ${i + 1}`} maxLength={160} value={item.text} onChange={(e) => change(item.id, 'text', e.target.value)} />
+              {o.items.length > 1 && <button type="button" className="btn w-full" onClick={() => remove(item.id)}>Hapus chat {i + 1}</button>}
+            </fieldset>
+          ))}
+          <button type="button" className="btn w-full" disabled={o.items.length >= MAX} onClick={add}>Tambah chat</button>
           <FileButton onFile={pick}>Wallpaper dari galeri (opsional)</FileButton>
           {o.wallpaper && <button className="btn w-full" onClick={() => set('wallpaper')(null)}>Hapus wallpaper</button>}
           <button className="btn btn-primary" onClick={download}>Download PNG</button>
