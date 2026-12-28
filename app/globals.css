@@ -116,11 +116,11 @@ body {
   .tab-pill, .btn { transition: none; }
 }
 
-/* huruf untuk kartu teks (Roboto, lisensi OFL) */
+/* huruf kartu: Rajdhani (nick) dan Roboto (grunge), lisensi OFL */
 @font-face {
   font-family: RelicNick;
   font-weight: 700;
-  src: url('/fonts/relic-nick.woff') format('woff');
+  src: url('/fonts/relic-nick2.woff') format('woff');
 }
 @font-face {
   font-family: RelicGrunge;

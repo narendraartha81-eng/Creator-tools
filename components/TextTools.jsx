@@ -87,14 +87,27 @@ function renderLobbyFF(canvas, { img, slots, names }) {
   canvas.height = img.naturalHeight;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, 0, 0);
-  ctx.font = '700 46px RelicNick, sans-serif';
-  ctx.textBaseline = 'middle';
+  /* ukuran, lebar, dan warna diukur dari tulisan nick asli di game */
+  ctx.font = '700 51.4px RelicNick, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f2bb55';
-  ctx.shadowColor = 'rgba(0,0,0,.85)';
-  ctx.shadowBlur = 2;
-  ctx.shadowOffsetY = 3;
-  slots.forEach((slot, i) => ctx.fillText(names[i], slot.x, slot.y, slot.w));
+  ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = 'rgba(6,6,14,.95)';
+  ctx.shadowBlur = 1;
+  ctx.shadowOffsetX = 2.5;
+  ctx.shadowOffsetY = 3.5;
+  slots.forEach((slot, i) => {
+    const width = ctx.measureText(names[i]).width;
+    const squeeze = Math.min(0.84, slot.w / (width || 1));
+    const gold = ctx.createLinearGradient(-width / 2, 0, width / 2, 0);
+    gold.addColorStop(0, '#fbdd86');
+    gold.addColorStop(1, '#f5a94c');
+    ctx.save();
+    ctx.translate(slot.x, slot.y + 13);
+    ctx.scale(squeeze, 1);
+    ctx.fillStyle = gold;
+    ctx.fillText(names[i], 0, 0);
+    ctx.restore();
+  });
 }
 
 export function LobbyFFTool() {
