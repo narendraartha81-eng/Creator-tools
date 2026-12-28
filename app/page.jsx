@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, Gamepad2, Laptop, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, Crosshair, Gamepad2, Laptop, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -15,12 +15,13 @@ import PinterestTool from '../components/PinterestTool';
 import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
 import StalkTool from '../components/StalkTool';
-import { GrungeTool, LaptopTool, LobbyChatTool } from '../components/TextTools';
+import { GrungeTool, LaptopTool, LobbyChatTool, LobbyFFTool } from '../components/TextTools';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
-const GROUPS = ['Teks', 'Stiker dan foto', 'Video dan unduhan'];
+const GROUPS = ['Lobby dan teks', 'Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
+  { id: 'ff', group: 0, name: 'Lobby FF', short: '6 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
   { id: 'lobi', group: 0, name: 'Chat Lobby', short: 'Gaya chat lobi game, 2 versi', desc: 'Pilih foto, ganti nama dan isi chatnya.', Icon: Gamepad2, View: LobbyChatTool },
   { id: 'laptop', group: 0, name: 'Teks di Laptop', short: 'Tulisanmu di layar laptop miring', desc: 'Ketik teksnya, langsung tampil di layar.', Icon: Laptop, View: LaptopTool },
   { id: 'grunge', group: 0, name: 'Teks Grunge', short: 'Huruf hitam kasar, latar putih', desc: 'Ketik kata-katamu per baris.', Icon: Type, View: GrungeTool },
@@ -207,7 +208,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.13, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.14, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>

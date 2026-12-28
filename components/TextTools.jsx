@@ -105,3 +105,70 @@ function TextOnly({ render, file, start, hint }) {
 
 export const LaptopTool = () => <TextOnly render={renderLaptop} file="teks-laptop.png" start={'GAUSAH SOK\nMANTEP, YANG\nMANTEP AJA\nGUE CUEKIN'} hint="Tekan Enter untuk pindah baris. Ukuran huruf menyesuaikan." />;
 export const GrungeTool = () => <TextOnly render={renderGrunge} file="teks-grunge.png" start={'DUA JARI\nBUKAN\nDUA ORANG\nSATU HATI'} hint="Tekan Enter untuk pindah baris." />;
+
+/* ---------- Lobby FF: foto lobi asli, hanya nama yang ditulis ---------- */
+
+const bar = [{ x: 420, y: 1529, w: 340 }];
+const SCENES = [
+  bar,
+  [{ x: 428, y: 1593, w: 320 }],
+  bar,
+  [{ x: 100, y: 1530, w: 320 }, { x: 760, y: 1390, w: 300 }],
+  bar,
+  bar,
+].map((slots, i) => ({ id: i + 1, slots }));
+
+function renderLobbyFF(canvas, { img, slots, names }) {
+  if (!img) return;
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  ctx.font = '700 46px RelicLaptop, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,.7)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
+  slots.forEach((slot, i) => ctx.fillText(names[i], slot.x, slot.y, slot.w));
+}
+
+export function LobbyFFTool() {
+  const [id, setId] = useState(1);
+  const [names, setNames] = useState(['Nama Kamu', 'Nama Teman']);
+  const [img, setImg] = useState(null);
+  const [error, setError] = useState('');
+  const { slots } = SCENES[id - 1];
+  useEffect(() => {
+    let active = true;
+    const next = new Image();
+    setImg(null);
+    setError('');
+    next.onload = () => active && setImg(next);
+    next.onerror = () => active && setError('Gambar gagal dimuat. Cek internet lalu pilih lagi.');
+    next.src = `/lobby/ff${id}.webp`;
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  const canvas = useCanvas(renderLobbyFF, { img, slots, names });
+  return (
+    <Layout canvas={canvas} file={`lobby-ff-${id}.png`}>
+      <div>
+        <span className="label">Pilih lobby</span>
+        <div className="grid grid-cols-3 gap-2">
+          {SCENES.map((scene) => (
+            <button key={scene.id} type="button" aria-label={`Lobby ${scene.id}`} aria-pressed={id === scene.id} onClick={() => setId(scene.id)} className={`overflow-hidden rounded-lg border-2 ${id === scene.id ? 'border-(--accent)' : 'border-transparent'}`}>
+              <img src={`/lobby/ff${scene.id}-t.webp`} alt="" className="aspect-[9/16] w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      </div>
+      {slots.map((_, i) => (
+        <Field key={i} label={slots.length > 1 ? `Nama ${i + 1}` : 'Nama'} value={names[i]} max={24} onChange={(value) => setNames(names.map((n, j) => (j === i ? value : n)))} />
+      ))}
+      {!img && !error && <p className="text-xs text-(--muted)">Memuat gambar…</p>}
+      {error && <p role="alert" className="text-sm text-(--muted)">{error}</p>}
+    </Layout>
+  );
+}
