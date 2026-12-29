@@ -69,3 +69,6 @@ npm install -D tailwindcss @tailwindcss/postcss
 - Hasil MP4 bila browser mendukung, selain itu WebM.
 - Cara paling bersih tetap dari CapCut: matikan "Add default ending" atau hapus klip penutup sebelum ekspor.
 - Pakai untuk video buatanmu sendiri.
+
+## Login admin
+Di Vercel: Settings → Environment Variables, isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD`, lalu Redeploy. Jangan menulis password di kode, repo ini publik.

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, Swords, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, UserRound, Swords, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -15,6 +15,7 @@ import PinterestTool from '../components/PinterestTool';
 import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
 import StalkTool from '../components/StalkTool';
+import LoginTool from '../components/LoginTool';
 import EraseTool from '../components/EraseTool';
 import { GrungeTool, LobbyFFTool, MlTool } from '../components/TextTools';
 import TikTokTool from '../components/TikTokTool';
@@ -39,6 +40,8 @@ const TOOLS = [
   { id: 'mp3', group: 2, name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
   { id: 'capcut', group: 2, name: 'Watermark CapCut', short: 'Bersihkan videomu sendiri', desc: 'Hapus watermark dan penutup CapCut di video buatanmu.', Icon: Eraser, View: CapCutTool },
 ];
+/* halaman login, dibuka dari tombol di kanan atas (tidak masuk daftar alat) */
+const LOGIN = { id: 'masuk', name: 'Login admin', desc: 'Khusus pengelola Relic.', View: LoginTool };
 const TABS = [
   { id: '', label: 'Beranda', Icon: LayoutGrid },
   { id: 'chat', label: 'Chat', Icon: MessageCircle },
@@ -100,7 +103,7 @@ export default function Page() {
 
   /* konten naik pelan setelah animasi pembuka */
   const enter = shown ? 'fade-up' : 'fade-wait';
-  const tool = TOOLS.find((t) => t.id === route);
+  const tool = route === LOGIN.id ? LOGIN : TOOLS.find((t) => t.id === route);
   const isDownloader = DOWNLOADERS.some(([id]) => id === route);
   const tab = TABS.findIndex((t) => t.id === (isDownloader ? 'tiktok' : tool ? route : ''));
   const active = drag === null ? tab : Math.round(drag);
@@ -158,9 +161,14 @@ export default function Page() {
                 </h1>
                 <p className={`text-[13px] text-(--muted) transition-opacity duration-300 ${intro ? 'opacity-0' : ''}`}>Developer: Naren</p>
               </div>
-              <button onClick={toggleTheme} aria-label="Ganti tema" className="glass glass-button flex-none">
-                <span key={String(light)} className="theme-icon">{light ? <Moon size={20} /> : <Sun size={20} />}</span>
-              </button>
+              <div className="flex flex-none gap-2">
+                <button onClick={() => go(LOGIN.id)} aria-label="Login admin" className="glass glass-button flex-none">
+                  <UserRound size={20} />
+                </button>
+                <button onClick={toggleTheme} aria-label="Ganti tema" className="glass glass-button flex-none">
+                  <span key={String(light)} className="theme-icon">{light ? <Moon size={20} /> : <Sun size={20} />}</span>
+                </button>
+              </div>
             </div>
             <label className={`${enter} flex h-11 items-center gap-2.5 rounded-full bg-(--fill) px-4 text-(--muted) focus-within:outline-2 focus-within:outline-(--accent)`}>
               <Search size={18} />
@@ -209,7 +217,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.18, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.19, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>
