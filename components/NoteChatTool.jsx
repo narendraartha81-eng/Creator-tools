@@ -2,20 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { renderNoteChat, DEFAULTS, W, H } from '../lib/notechat';
-import { renderLongPress } from '../lib/longpress';
 import { loadImage, saveBlob, toBlob } from '../lib/files';
 import { FileButton, Segmented, Slider, ToolLayout } from './ui';
 
 export default function NoteChatTool() {
   const canvas = useRef(null);
-  const [version, setVersion] = useState('menu');
-  const [menu, setMenu] = useState({ text: 'udah lama ngilang, sekarang waktunya balik lagi', time: '21.38' });
+  const [version, setVersion] = useState('v1');
   const [data, setData] = useState(DEFAULTS);
   const [avatar, setAvatar] = useState(null);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
-  const isMenu = version === 'menu';
-  const o = data[version] || data.v1;
+  const o = data[version];
   const set = (key) => (value) => setData((d) => ({ ...d, [version]: { ...d[version], [key]: value } }));
 
   useEffect(() => {
@@ -23,9 +20,8 @@ export default function NoteChatTool() {
     Promise.race([fonts, new Promise((r) => setTimeout(r, 4000))]).then(() => setReady(true));
   }, []);
   useEffect(() => {
-    if (version === 'menu') renderLongPress(canvas.current, menu);
-    else renderNoteChat(canvas.current, version, { ...data[version], avatar });
-  }, [version, data, menu, avatar, ready]);
+    renderNoteChat(canvas.current, version, { ...data[version], avatar });
+  }, [version, data, avatar, ready]);
 
   const pick = async (file) => {
     try {
@@ -57,20 +53,7 @@ export default function NoteChatTool() {
     <ToolLayout
       form={
         <>
-          <Segmented label="Versi" value={version} onChange={setVersion} options={[['menu', 'Tekan lama'], ['v1', 'Catatan 1'], ['v2', 'Catatan 2']]} />
-          {isMenu ? (
-            <>
-              <label className="block">
-                <span className="label">Teks pesan</span>
-                <textarea className="input min-h-24" maxLength={160} value={menu.text} onChange={(e) => setMenu((m) => ({ ...m, text: e.target.value }))} />
-              </label>
-              <label className="block">
-                <span className="label">Jam</span>
-                <input className="input" maxLength={5} value={menu.time} onChange={(e) => setMenu((m) => ({ ...m, time: e.target.value }))} />
-              </label>
-            </>
-          ) : (
-            <>
+          <Segmented label="Versi" value={version} onChange={setVersion} options={[['v1', 'V1'], ['v2', 'V2']]} />
           <FileButton onFile={pick}>Ganti foto profil</FileButton>
           <div className="grid grid-cols-2 gap-3">
             {field('Nama', 'name', 24)}
@@ -82,8 +65,6 @@ export default function NoteChatTool() {
           </label>
           {field('Teks balasan', 'reply', 60, `Balas ke ${o.name}`)}
           <Slider label="Kemiringan" value={o.tilt} min={0} max={15} step={1} onChange={set('tilt')} show={`${o.tilt}°`} />
-            </>
-          )}
           <button className="btn btn-primary" onClick={download}>Download PNG</button>
           <button className="btn w-full" onClick={share}>Bagikan</button>
           {message && <p role="status" className="text-sm text-(--muted)">{message}</p>}

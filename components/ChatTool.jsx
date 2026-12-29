@@ -1,27 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { renderChat, OUT_W, OUT_H } from '../lib/chat';
+import { renderLongPress, LP_W, LP_H } from '../lib/longpress';
 import { saveBlob, toBlob } from '../lib/files';
-import { Slider, ToolLayout } from './ui';
+import { ToolLayout } from './ui';
 
 export default function ChatTool() {
   const canvas = useRef(null);
-  const [options, setOptions] = useState({ text: 'halo', time: '20:13', clock: '20:13', carrier: 'INDOSAT 5G', battery: 29 });
+  const [options, setOptions] = useState({ text: 'udah lama ngilang, sekarang waktunya balik lagi', time: '21.38' });
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
-  const set = (key) => (value) => setOptions((o) => ({ ...o, [key]: value }));
-  const input = (key) => (e) => set(key)(e.target.value);
+  const input = (key) => (e) => setOptions((o) => ({ ...o, [key]: e.target.value }));
 
   useEffect(() => {
     const now = new Date();
-    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    setOptions((o) => ({ ...o, time: hhmm, clock: hhmm }));
-    const fonts = Promise.all(['400 24px Inter', '500 16px Inter', '600 20px Inter'].map((f) => document.fonts.load(f).catch(() => {})));
+    setOptions((o) => ({ ...o, time: `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}` }));
+    const fonts = Promise.all(['400 26px Inter', '400 18px Inter'].map((f) => document.fonts.load(f).catch(() => {})));
     Promise.race([fonts, new Promise((r) => setTimeout(r, 4000))]).then(() => setReady(true));
   }, []);
   useEffect(() => {
-    renderChat(canvas.current, options);
+    renderLongPress(canvas.current, options);
   }, [options, ready]);
 
   const download = async () => saveBlob(await toBlob(canvas.current), 'chat-iphone.png');
@@ -42,30 +40,19 @@ export default function ChatTool() {
         <>
           <label className="block">
             <span className="label">Isi pesan</span>
-            <textarea className="input min-h-24" maxLength={240} value={options.text} onChange={input('text')} />
+            <textarea className="input min-h-24" maxLength={160} value={options.text} onChange={input('text')} />
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block min-w-0">
-              <span className="label">Jam di atas</span>
-              <input className="input" maxLength={5} value={options.clock} onChange={input('clock')} />
-            </label>
-            <label className="block min-w-0">
-              <span className="label">Jam pesan</span>
-              <input className="input" maxLength={5} value={options.time} onChange={input('time')} />
-            </label>
-          </div>
           <label className="block">
-            <span className="label">Nama operator</span>
-            <input className="input" maxLength={18} value={options.carrier} onChange={input('carrier')} />
+            <span className="label">Jam pesan</span>
+            <input className="input" maxLength={5} value={options.time} onChange={input('time')} />
           </label>
-          <Slider label="Baterai" value={options.battery} min={1} max={100} show={`${options.battery}%`} onChange={set('battery')} />
           <button className="btn btn-primary" onClick={download}>Download PNG</button>
           <button className="btn w-full" onClick={share}>Bagikan ke WhatsApp</button>
           {message && <p role="status" className="text-sm text-(--muted)">{message}</p>}
-          <p className="text-xs text-(--muted)">Stiker untuk seru-seruan, ada penanda “simulasi” di pojok kanan bawah. Bentuk emoji mengikuti HP kamu.</p>
+          <p className="text-xs text-(--muted)">Untuk seru-seruan, ada penanda “simulasi” kecil di pojok kanan bawah. Bentuk emoji mengikuti HP kamu.</p>
         </>
       }
-      preview={<canvas ref={canvas} width={OUT_W} height={OUT_H} className="mx-auto block h-auto w-full max-w-[360px] rounded-[1.4rem]" />}
+      preview={<canvas ref={canvas} width={LP_W} height={LP_H} className="mx-auto block h-auto w-full max-w-[360px] rounded-[1.4rem]" />}
     />
   );
 }

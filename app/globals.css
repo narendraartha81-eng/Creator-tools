@@ -129,7 +129,6 @@ body {
 }
 @font-face {
   font-family: RelicML;
-  font-style: italic;
   font-weight: 400;
-  src: url('/fonts/relic-ml.woff') format('woff');
+  src: url('/fonts/relic-ml2.woff') format('woff');
 }
