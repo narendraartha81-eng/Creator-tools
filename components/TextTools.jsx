@@ -10,7 +10,7 @@ function useCanvas(render, data) {
   const canvas = useRef(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const fonts = Promise.all(['700 100px RelicNick', '900 100px RelicGrunge', '400 56px Roboto'].map((f) => document.fonts.load(f).catch(() => {})));
+    const fonts = Promise.all(['700 100px RelicNick', '900 100px RelicGrunge', '400 56px Roboto', 'italic 400 100px RelicML'].map((f) => document.fonts.load(f).catch(() => {})));
     Promise.race([fonts, new Promise((r) => setTimeout(r, 4000))]).then(() => setReady(true));
   }, []);
   useEffect(() => {
@@ -144,6 +144,72 @@ export function LobbyFFTool() {
       {slots.map((_, i) => (
         <Field key={i} label={slots.length > 1 ? `Nama ${i + 1}` : 'Nama'} value={names[i]} max={24} onChange={(value) => setNames(names.map((n, j) => (j === i ? value : n)))} />
       ))}
+      {!img && !error && <p className="text-xs text-(--muted)">Memuat gambar…</p>}
+      {error && <p role="alert" className="text-sm text-(--muted)">{error}</p>}
+    </Layout>
+  );
+}
+
+/* ---------- Gameplay ML: pilih hero, nama ditulis di atas bar darah ---------- */
+
+/* pusat tulisan untuk tiap foto, mengikuti posisi bar darahnya */
+const HEROES = [
+  [244, 437], [248, 484], [222, 499], [245, 492], [157, 500], [216, 510], [251, 481],
+].map(([x, y], i) => ({ id: i + 1, x: ((x + 152) * 1080) / 736, y: ((y - 34) * 1080) / 736 }));
+
+function renderMl(canvas, { img, slot, name }) {
+  if (!img) return;
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  ctx.font = 'italic 400 41px RelicML, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  const width = ctx.measureText(name).width;
+  ctx.save();
+  ctx.translate(slot.x, slot.y);
+  ctx.scale(Math.min(1.104, 560 / (width || 1)), 1);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(12,12,12,.7)';
+  ctx.strokeText(name, 0, 0);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(name, 0, 0);
+  ctx.restore();
+}
+
+export function MlTool() {
+  const [id, setId] = useState(1);
+  const [name, setName] = useState('Nama Kamu');
+  const [img, setImg] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    const next = new Image();
+    setImg(null);
+    setError('');
+    next.onload = () => active && setImg(next);
+    next.onerror = () => active && setError('Gambar gagal dimuat. Cek internet lalu pilih lagi.');
+    next.src = `/ml/m${id}.webp`;
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  const canvas = useCanvas(renderMl, { img, slot: HEROES[id - 1], name });
+  return (
+    <Layout canvas={canvas} file={`gameplay-ml-${id}.png`}>
+      <div>
+        <span className="label">Pilih hero</span>
+        <div className="grid grid-cols-3 gap-2">
+          {HEROES.map((hero) => (
+            <button key={hero.id} type="button" aria-label={`Hero ${hero.id}`} aria-pressed={id === hero.id} onClick={() => setId(hero.id)} className={`overflow-hidden rounded-lg border-2 ${id === hero.id ? 'border-(--accent)' : 'border-transparent'}`}>
+              <img src={`/ml/m${hero.id}-t.webp`} alt="" className="aspect-[3/4] w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      </div>
+      <Field label="Nama" value={name} max={28} onChange={setName} />
       {!img && !error && <p className="text-xs text-(--muted)">Memuat gambar…</p>}
       {error && <p role="alert" className="text-sm text-(--muted)">{error}</p>}
     </Layout>

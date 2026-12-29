@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, Swords, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -16,15 +16,16 @@ import QuestionTool from '../components/QuestionTool';
 import Splash from '../components/Splash';
 import StalkTool from '../components/StalkTool';
 import EraseTool from '../components/EraseTool';
-import { GrungeTool, LobbyFFTool } from '../components/TextTools';
+import { GrungeTool, LobbyFFTool, MlTool } from '../components/TextTools';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
 const GROUPS = ['Lobby dan teks', 'Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
+  { id: 'ml', group: 0, name: 'Gameplay ML', short: 'Pilih hero, isi nama', desc: 'Pilih hero, ketik nama, lalu download.', Icon: Swords, View: MlTool },
   { id: 'ff', group: 0, name: 'Lobby FF', short: '6 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
   { id: 'grunge', group: 0, name: 'Teks Grunge', short: 'Huruf hitam kasar, latar putih', desc: 'Ketik kata-katamu per baris.', Icon: Type, View: GrungeTool },
-  { id: 'catatan', group: 1, name: 'Chat TikTok', short: 'Balasan catatan ala JJ, 2 versi', desc: 'Ganti foto profil, teks, dan balasannya.', Icon: MessagesSquare, View: NoteChatTool },
+  { id: 'catatan', group: 1, name: 'Chat TikTok', short: 'Menu tekan lama dan balasan catatan', desc: 'Pilih gaya, lalu ganti teksnya.', Icon: MessagesSquare, View: NoteChatTool },
   { id: 'tanya', group: 1, name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
   { id: 'chat', group: 1, name: 'Chat iPhone', short: 'Stiker kutipan bergaya iOS', desc: 'Ketik pesan, jadikan stiker chat bergaya iPhone.', Icon: MessageCircle, View: ChatTool },
   { id: 'notif', group: 1, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
@@ -208,7 +209,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.16, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.17, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>
