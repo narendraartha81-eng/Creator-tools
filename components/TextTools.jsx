@@ -77,6 +77,7 @@ export const GrungeTool = () => <TextOnly render={renderGrunge} file="teks-grung
 /* ---------- Lobby FF: foto lobi asli, hanya nama yang ditulis ---------- */
 
 const bar = [{ x: 565, y: 1529, w: 340 }]; /* nick di tengah bar, seperti di game */
+const tall = [{ x: 758, y: 2054, w: 440 }]; /* foto 1448×2576 */
 const SCENES = [
   bar,
   [{ x: 571, y: 1593, w: 330 }],
@@ -85,6 +86,7 @@ const SCENES = [
   bar,
   bar,
 ].map((slots, i) => ({ id: i + 1, slots, k: 1 }));
+SCENES.push(...[14, 15, 16].map((id) => ({ id, slots: tall, k: 1448 / 1080 })));
 
 /* foto mendatar 1920×864, berempat. Urutan slot: kamu (tengah), kiri, kanan, paling kanan.
    k = perbandingan tinggi bar nama di foto ini dengan bar di foto tegak */
@@ -135,7 +137,7 @@ export function LobbyFFTool() {
   const [img, setImg] = useState(null);
   const [zoom, setZoom] = useState(null);
   const [error, setError] = useState('');
-  const wide = id >= SQUADS[0].id;
+  const wide = SQUADS.some((scene) => scene.id === id);
   const scenes = wide ? SQUADS : SCENES;
   const { slots, k } = scenes.find((scene) => scene.id === id);
   useEffect(() => {
