@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, UserRound, Swords, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, UserRound, Swords, Users, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -18,11 +18,13 @@ import StalkTool from '../components/StalkTool';
 import LoginTool from '../components/LoginTool';
 import EraseTool from '../components/EraseTool';
 import { GrungeTool, LobbyFFTool, MlTool } from '../components/TextTools';
+import LobbyMLTool from '../components/LobbyMLTool';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
 const GROUPS = ['Lobby dan teks', 'Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
+  { id: 'lobbyml', group: 0, name: 'Lobby ML', short: '3 lobby, nama dan foto diganti', desc: 'Ganti nama dan foto profil, lalu download.', Icon: Users, View: LobbyMLTool },
   { id: 'ml', group: 0, name: 'Gameplay ML', short: 'Pilih hero, isi nama', desc: 'Pilih hero, ketik nama, lalu download.', Icon: Swords, View: MlTool },
   { id: 'ff', group: 0, name: 'Lobby FF', short: '6 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
   { id: 'grunge', group: 0, name: 'Teks Grunge', short: 'Huruf hitam kasar, latar putih', desc: 'Ketik kata-katamu per baris.', Icon: Type, View: GrungeTool },
@@ -217,7 +219,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.19, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.20, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>
