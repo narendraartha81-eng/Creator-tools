@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { renderGrunge, W, H } from '../lib/textcards';
 import { saveBlob, toBlob } from '../lib/files';
-import { ToolLayout } from './ui';
+import { Segmented, ToolLayout } from './ui';
 
 /* gambar ulang setiap isian berubah, setelah huruf selesai dimuat */
 function useCanvas(render, data) {
@@ -19,7 +19,7 @@ function useCanvas(render, data) {
   return canvas;
 }
 
-function Layout({ canvas, file, children }) {
+function Layout({ canvas, file, children, below }) {
   const [message, setMessage] = useState('');
   const download = async () => saveBlob(await toBlob(canvas.current), file);
   const share = async () => {
@@ -41,7 +41,12 @@ function Layout({ canvas, file, children }) {
           {message && <p role="status" className="text-sm text-(--muted)">{message}</p>}
         </>
       }
-      preview={<canvas ref={canvas} width={W} height={H} className="mx-auto block h-auto w-full max-w-[360px] rounded-xl" />}
+      preview={
+        <>
+          <canvas ref={canvas} width={W} height={H} className={`mx-auto block h-auto w-full rounded-xl ${below ? '' : 'max-w-[360px]'}`} />
+          {below}
+        </>
+      }
     />
   );
 }
@@ -79,22 +84,29 @@ const SCENES = [
   [{ x: 240, y: 1530, w: 320 }, { x: 902, y: 1390, w: 300 }],
   bar,
   bar,
-].map((slots, i) => ({ id: i + 1, slots }));
+].map((slots, i) => ({ id: i + 1, slots, k: 1 }));
 
-function renderLobbyFF(canvas, { img, slots, names }) {
+/* foto mendatar 1920×864, berempat. Urutan slot: kamu (tengah), kiri, kanan, paling kanan.
+   k = perbandingan tinggi bar nama di foto ini dengan bar di foto tegak */
+const SQUAD_K = 0.453;
+const squad = [[813, 688], [513, 625], [1112, 625], [1388, 537.5]].map(([x, y]) => ({ x: x + 12.5, y, w: 154 }));
+const SQUADS = [7, 8, 9, 10, 11, 12, 13].map((id) => ({ id, slots: squad, k: SQUAD_K }));
+const SQUAD_LABELS = ['Nama kamu (tengah)', 'Teman kiri', 'Teman kanan', 'Teman paling kanan'];
+
+function renderLobbyFF(canvas, { img, slots, k, names, zoom }) {
   if (!img) return;
   canvas.width = img.naturalWidth;
   canvas.height = img.naturalHeight;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, 0, 0);
   /* ukuran, lebar, dan warna diukur dari tulisan nick asli di game */
-  ctx.font = '700 51.4px RelicNick, sans-serif';
+  ctx.font = `700 ${51.4 * k}px RelicNick, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.shadowColor = 'rgba(6,6,14,.95)';
-  ctx.shadowBlur = 1;
-  ctx.shadowOffsetX = 2.5;
-  ctx.shadowOffsetY = 3.5;
+  ctx.shadowBlur = k;
+  ctx.shadowOffsetX = 2.5 * k;
+  ctx.shadowOffsetY = 3.5 * k;
   slots.forEach((slot, i) => {
     const width = ctx.measureText(names[i]).width;
     const squeeze = Math.min(0.84, slot.w / (width || 1));
@@ -102,47 +114,60 @@ function renderLobbyFF(canvas, { img, slots, names }) {
     gold.addColorStop(0, '#fbdd86');
     gold.addColorStop(1, '#f5a94c');
     ctx.save();
-    ctx.translate(slot.x, slot.y + 13);
+    ctx.translate(slot.x, slot.y + 13 * k);
     ctx.scale(squeeze, 1);
     ctx.fillStyle = gold;
     ctx.fillText(names[i], 0, 0);
     ctx.restore();
   });
+  if (!zoom) return;
+  /* potongan bar nama diperbesar, karena tulisannya kecil sekali di layar HP */
+  zoom.width = 1040;
+  zoom.height = 192;
+  const z = zoom.getContext('2d');
+  z.imageSmoothingQuality = 'high';
+  slots.forEach((slot, i) => z.drawImage(canvas, slot.x - 142.5, slot.y - 24, 260, 48, (i % 2) * 520, Math.floor(i / 2) * 96, 520, 96));
 }
 
 export function LobbyFFTool() {
   const [id, setId] = useState(1);
-  const [names, setNames] = useState(['Nama Kamu', 'Nama Teman']);
+  const [names, setNames] = useState(['Nama Kamu', 'Nama Teman', 'Teman 2', 'Teman 3']);
   const [img, setImg] = useState(null);
+  const [zoom, setZoom] = useState(null);
   const [error, setError] = useState('');
-  const { slots } = SCENES[id - 1];
+  const wide = id >= SQUADS[0].id;
+  const scenes = wide ? SQUADS : SCENES;
+  const { slots, k } = scenes.find((scene) => scene.id === id);
   useEffect(() => {
     let active = true;
     const next = new Image();
     setImg(null);
     setError('');
-    next.onload = () => active && setImg(next);
+    next.onload = () => active && setImg({ id, el: next });
     next.onerror = () => active && setError('Gambar gagal dimuat. Cek internet lalu pilih lagi.');
     next.src = `/lobby/ff${id}.webp`;
     return () => {
       active = false;
     };
   }, [id]);
-  const canvas = useCanvas(renderLobbyFF, { img, slots, names });
+  /* jangan menulis nama di posisi foto baru selagi foto lama masih tampil */
+  const data = useMemo(() => ({ img: img?.id === id ? img.el : null, slots, k, names, zoom }), [img, id, slots, k, names, zoom]);
+  const canvas = useCanvas(renderLobbyFF, data);
   return (
-    <Layout canvas={canvas} file={`lobby-ff-${id}.png`}>
+    <Layout canvas={canvas} file={`lobby-ff-${id}.png`} below={wide ? <canvas ref={setZoom} width={1040} height={192} aria-label="Nama diperbesar" className="mt-2 block h-auto w-full rounded-xl" /> : null}>
+      <Segmented label="Jenis lobby" options={[[false, 'Sendiri / berdua'], [true, 'Berempat']]} value={wide} onChange={(v) => setId((v ? SQUADS : SCENES)[0].id)} />
       <div>
         <span className="label">Pilih lobby</span>
-        <div className="grid grid-cols-3 gap-2">
-          {SCENES.map((scene) => (
-            <button key={scene.id} type="button" aria-label={`Lobby ${scene.id}`} aria-pressed={id === scene.id} onClick={() => setId(scene.id)} className={`overflow-hidden rounded-lg border-2 ${id === scene.id ? 'border-(--accent)' : 'border-transparent'}`}>
-              <img src={`/lobby/ff${scene.id}-t.webp`} alt="" className="aspect-[9/16] w-full object-cover" />
+        <div className={`grid gap-2 ${wide ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          {scenes.map((scene, i) => (
+            <button key={scene.id} type="button" aria-label={`Lobby ${i + 1}`} aria-pressed={id === scene.id} onClick={() => setId(scene.id)} className={`overflow-hidden rounded-lg border-2 ${id === scene.id ? 'border-(--accent)' : 'border-transparent'}`}>
+              <img src={`/lobby/ff${scene.id}-t.webp`} alt="" className={`w-full object-cover ${wide ? 'aspect-[20/9]' : 'aspect-[9/16]'}`} />
             </button>
           ))}
         </div>
       </div>
       {slots.map((_, i) => (
-        <Field key={i} label={slots.length > 1 ? `Nama ${i + 1}` : 'Nama'} value={names[i]} max={24} onChange={(value) => setNames(names.map((n, j) => (j === i ? value : n)))} />
+        <Field key={i} label={wide ? SQUAD_LABELS[i] : slots.length > 1 ? `Nama ${i + 1}` : 'Nama'} value={names[i]} max={24} onChange={(value) => setNames(names.map((n, j) => (j === i ? value : n)))} />
       ))}
       {!img && !error && <p className="text-xs text-(--muted)">Memuat gambar…</p>}
       {error && <p role="alert" className="text-sm text-(--muted)">{error}</p>}
