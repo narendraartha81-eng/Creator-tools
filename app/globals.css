@@ -58,12 +58,12 @@ body {
   .glass { background: var(--glass); box-shadow: inset 1px 1px 0 -.5px var(--rim), inset -1px -1px 0 -.5px var(--rim2), 0 8px 30px rgba(0, 0, 0, .28); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
   .glass-button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; }
 
-  .tabbar { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); width: min(calc(100% - 32px), 25rem); transform: translateX(-50%); padding: 5px; border-radius: 999px; }
-  .tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .45rem 0 .35rem; font-size: 11px; font-weight: 600; color: var(--muted); border-radius: 999px; }
+  .tabbar { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(6, 1fr); width: min(calc(100% - 16px), 29rem); transform: translateX(-50%); padding: 5px; border-radius: 999px; }
+  .tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: .45rem 0 .35rem; font-size: 10px; letter-spacing: -.02em; white-space: nowrap; font-weight: 600; color: var(--muted); border-radius: 999px; }
   .tab[data-on] { color: var(--accent); }
   .tab svg { transition: transform .3s cubic-bezier(.32, 1.6, .45, 1); }
   .tab[data-on] svg { animation: tab-pop .45s ease-out; }
-  .tab-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); transform: translateX(calc(var(--i) * 100%)); transition: transform .5s cubic-bezier(.32, 1.3, .45, 1), opacity .2s; pointer-events: none; }
+  .tab-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 6); transform: translateX(calc(var(--i) * 100%)); transition: transform .5s cubic-bezier(.32, 1.3, .45, 1), opacity .2s; pointer-events: none; }
   .tabbar { touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .25s cubic-bezier(.32, 1.6, .45, 1); }
   .tabbar.is-dragging { transform: translateX(-50%) scale(1.04); }
   .is-dragging .tab-pill { transition: transform .09s ease-out, opacity .2s; }
@@ -79,7 +79,7 @@ body {
   .splash-out::before { opacity: 0; }
   .splash-mark { position: relative; display: flex; font-size: 3.5rem; line-height: 1.2; font-weight: 800; letter-spacing: -.025em; font-kerning: none; transform-origin: 0 0; clip-path: inset(0 -1em); }
   .splash-mark > span { display: block; animation: letter-up .75s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(.15s + var(--n) * 55ms); }
-  .splash-by { position: relative; font-size: .8125rem; color: var(--muted); animation: fade-in .5s ease .65s both; }
+  .splash-by { position: relative; font-weight: 700; letter-spacing: .08em; font-size: .8125rem; color: var(--muted); animation: fade-in .5s ease .65s both; }
   .splash-out .splash-by { animation: fade-out .2s ease both; }
 
   /* Slider ala iOS */

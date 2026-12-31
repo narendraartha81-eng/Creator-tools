@@ -128,12 +128,17 @@ function renderLobbyFF(canvas, { img, slots, k, profile, names, zoom }) {
     ctx.font = '700 25px RelicNick, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#fff';
-    ctx.shadowColor = 'rgba(0,0,0,.85)';
-    ctx.shadowOffsetX = 1;
-    ctx.shadowOffsetY = 1.5;
+    /* kuning emas dan bayangan sama seperti nick di bar lobby */
+    const long = ctx.measureText(names[0]).width || 1;
+    const gold = ctx.createLinearGradient(0, 0, long, 0);
+    gold.addColorStop(0, '#fbdd86');
+    gold.addColorStop(1, '#f5a94c');
+    ctx.fillStyle = gold;
+    ctx.shadowColor = 'rgba(6,6,14,.95)';
+    ctx.shadowOffsetX = 1.2;
+    ctx.shadowOffsetY = 1.6;
     ctx.translate(131, 25);
-    ctx.scale(Math.min(1, 205 / (ctx.measureText(names[0]).width || 1)), 1);
+    ctx.scale(Math.min(1, 205 / long), 1);
     ctx.fillText(names[0], 0, 0);
     ctx.restore();
   }

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 /* Animasi pembuka: nama muncul, lalu berpindah ke posisi judul beranda */
-export default function Splash({ name, onLeave, onDone }) {
+export default function Splash({ name, by, onLeave, onDone }) {
   const overlay = useRef(null);
   const mark = useRef(null);
   const leave = useRef(() => {});
@@ -47,7 +47,7 @@ export default function Splash({ name, onLeave, onDone }) {
           <span key={i} style={{ '--n': i }}>{letter}</span>
         ))}
       </div>
-      <p className="splash-by">Developer: Naren</p>
+      <p className="splash-by">{by}</p>
     </div>
   );
 }

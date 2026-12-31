@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, UserRound, Swords, Users, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, UserRound, Swords, Users, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, Clapperboard, Gamepad2, Heart, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -19,37 +19,45 @@ import LoginTool from '../components/LoginTool';
 import EraseTool from '../components/EraseTool';
 import { GrungeTool, LobbyFFTool, MlTool } from '../components/TextTools';
 import LobbyMLTool from '../components/LobbyMLTool';
+import SupportPage from '../components/SupportPage';
+import { VERSION } from '../lib/version';
 import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
-const GROUPS = ['Lobby dan teks', 'Stiker dan foto', 'Video dan unduhan'];
 const TOOLS = [
-  { id: 'lobbyml', group: 0, name: 'Lobby ML', short: '3 lobby, nama dan foto diganti', desc: 'Ganti nama dan foto profil, lalu download.', Icon: Users, View: LobbyMLTool },
-  { id: 'ml', group: 0, name: 'Gameplay ML', short: 'Pilih hero, isi nama', desc: 'Pilih hero, ketik nama, lalu download.', Icon: Swords, View: MlTool },
-  { id: 'ff', group: 0, name: 'Lobby FF', short: '6 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
-  { id: 'grunge', group: 0, name: 'Teks Grunge', short: 'Huruf hitam kasar, latar putih', desc: 'Ketik kata-katamu per baris.', Icon: Type, View: GrungeTool },
-  { id: 'catatan', group: 1, name: 'Chat TikTok', short: 'Balasan catatan ala JJ, 2 versi', desc: 'Ganti foto profil, teks, dan balasannya.', Icon: MessagesSquare, View: NoteChatTool },
-  { id: 'tanya', group: 1, name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
-  { id: 'chat', group: 1, name: 'Chat iPhone', short: 'Menu tekan lama bergaya iPhone', desc: 'Ketik pesan, jadi tampilan tekan lama.', Icon: MessageCircle, View: ChatTool },
-  { id: 'notif', group: 1, name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
-  { id: 'brat', group: 1, name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
-  { id: 'foto', group: 1, name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
-  { id: 'hapuswm', group: 1, name: 'Hapus WM Foto', short: 'Hapus tulisan watermark di foto', desc: 'Pilih foto, kotaki watermarknya.', Icon: Eraser, View: EraseTool },
-  { id: 'igstalk', group: 2, name: 'Instagram Stalker', short: 'Lihat pengikut dan postingan', desc: 'Ketik username, lihat profil publiknya.', Icon: AtSign, View: InstaStalkTool },
-  { id: 'stalk', group: 2, name: 'TikTok Stalker', short: 'Cek pengikut, mengikuti, dan suka', desc: 'Ketik username, lihat data publik akunnya.', Icon: UserSearch, View: StalkTool },
-  { id: 'tiktok', group: 2, name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
-  { id: 'pinterest', group: 2, name: 'Pinterest', short: 'Foto dan video pin', desc: 'Tempel link pin, unduh foto atau videonya.', Icon: Pin, View: PinterestTool },
-  { id: 'mp3', group: 2, name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
-  { id: 'capcut', group: 2, name: 'Watermark CapCut', short: 'Bersihkan videomu sendiri', desc: 'Hapus watermark dan penutup CapCut di video buatanmu.', Icon: Eraser, View: CapCutTool },
+  { id: 'lobbyml', name: 'Lobby ML', short: 'Nama, foto, dan rank diganti', desc: 'Ganti nama dan foto profil, lalu download.', Icon: Users, View: LobbyMLTool },
+  { id: 'ml', name: 'Gameplay ML', short: 'Pilih hero, isi nama', desc: 'Pilih hero, ketik nama, lalu download.', Icon: Swords, View: MlTool },
+  { id: 'ff', name: 'Lobby FF', short: '16 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
+  { id: 'grunge', name: 'Teks Grunge', short: 'Huruf hitam kasar, latar putih', desc: 'Ketik kata-katamu per baris.', Icon: Type, View: GrungeTool },
+  { id: 'catatan', name: 'Chat TikTok', short: 'Balasan catatan ala JJ, 2 versi', desc: 'Ganti foto profil, teks, dan balasannya.', Icon: MessagesSquare, View: NoteChatTool },
+  { id: 'tanya', name: 'Kartu Pertanyaan', short: 'Kotak soalan di atas fotomu', desc: 'Pilih foto, tulis teksnya, geser kotaknya.', Icon: CircleHelp, View: QuestionTool },
+  { id: 'chat', name: 'Chat iPhone', short: 'Menu tekan lama bergaya iPhone', desc: 'Ketik pesan, jadi tampilan tekan lama.', Icon: MessageCircle, View: ChatTool },
+  { id: 'notif', name: 'Notif Layar Kunci', short: 'Meme notif chat, bisa diedit', desc: 'Atur jam, nama, dan pesannya.', Icon: Bell, View: NotifTool },
+  { id: 'brat', name: 'Brat Stiker', short: 'Teks jadi stiker WhatsApp', desc: 'Tulis teks, jadikan stiker ala brat.', Icon: Smile, View: BratTool },
+  { id: 'foto', name: 'Foto HD dan 4K', short: 'Perbesar dan tajamkan foto', desc: 'Pilih foto, unduh versi HD atau 4K.', Icon: ImageUp, View: PhotoTool },
+  { id: 'hapuswm', name: 'Hapus WM Foto', short: 'Hapus tulisan watermark di foto', desc: 'Pilih foto, kotaki watermarknya.', Icon: Eraser, View: EraseTool },
+  { id: 'igstalk', name: 'Instagram Stalker', short: 'Lihat pengikut dan postingan', desc: 'Ketik username, lihat profil publiknya.', Icon: AtSign, View: InstaStalkTool },
+  { id: 'stalk', name: 'TikTok Stalker', short: 'Cek pengikut, mengikuti, dan suka', desc: 'Ketik username, lihat data publik akunnya.', Icon: UserSearch, View: StalkTool },
+  { id: 'tiktok', name: 'TikTok', short: 'Video tanpa watermark, MP3', desc: 'Tempel link TikTok, unduh video atau MP3.', Icon: Download, View: TikTokTool },
+  { id: 'pinterest', name: 'Pinterest', short: 'Foto dan video pin', desc: 'Tempel link pin, unduh foto atau videonya.', Icon: Pin, View: PinterestTool },
+  { id: 'mp3', name: 'MP4 ke MP3', short: 'Ambil suara dari video', desc: 'Pilih video, unduh suaranya sebagai MP3.', Icon: Music, View: Mp3Tool },
+  { id: 'capcut', name: 'Watermark CapCut', short: 'Bersihkan videomu sendiri', desc: 'Hapus watermark dan penutup CapCut di video buatanmu.', Icon: Eraser, View: CapCutTool },
 ];
 /* halaman login, dibuka dari tombol di kanan atas (tidak masuk daftar alat) */
 const LOGIN = { id: 'masuk', name: 'Login admin', desc: 'Khusus pengelola Relic.', View: LoginTool };
+const CATEGORIES = [
+  { id: 'jj', label: 'Bahan JJ', tools: ['notif', 'catatan', 'chat', 'tanya', 'grunge', 'brat'] },
+  { id: 'downloader', label: 'Downloader', tools: ['tiktok', 'pinterest', 'capcut', 'foto', 'mp3', 'hapuswm'] },
+  { id: 'game', label: 'Game', tools: ['ml', 'ff', 'lobbyml'] },
+  { id: 'stalker', label: 'Stalker', tools: ['stalk', 'igstalk'] },
+];
 const TABS = [
-  { id: '', label: 'Beranda', Icon: LayoutGrid },
-  { id: 'chat', label: 'Chat', Icon: MessageCircle },
-  { id: 'brat', label: 'Brat', Icon: Smile },
-  { id: 'foto', label: 'Foto', Icon: ImageUp },
-  { id: 'tiktok', label: 'Unduh', Icon: Download },
+  { id: '', label: 'Semua', Icon: LayoutGrid },
+  { id: 'jj', label: 'Bahan JJ', Icon: Clapperboard },
+  { id: 'downloader', label: 'Downloader', Icon: Download },
+  { id: 'game', label: 'Game', Icon: Gamepad2 },
+  { id: 'stalker', label: 'Stalker', Icon: UserSearch },
+  { id: 'dukungan', label: 'Dukungan', Icon: Heart },
 ];
 const DOWNLOADERS = [['tiktok', 'TikTok'], ['pinterest', 'Pinterest']];
 
@@ -61,6 +69,7 @@ export default function Page() {
   const [shown, setShown] = useState(false);
   const [drag, setDrag] = useState(null); // posisi gelembung menu saat digeser
   const press = useRef(null);
+  const lastList = useRef(''); // tombol kembali pulang ke kategori terakhir
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash.slice(1));
@@ -107,7 +116,15 @@ export default function Page() {
   const enter = shown ? 'fade-up' : 'fade-wait';
   const tool = route === LOGIN.id ? LOGIN : TOOLS.find((t) => t.id === route);
   const isDownloader = DOWNLOADERS.some(([id]) => id === route);
-  const tab = TABS.findIndex((t) => t.id === (isDownloader ? 'tiktok' : tool ? route : ''));
+  const category = CATEGORIES.find((c) => c.id === route);
+  const support = route === 'dukungan';
+  if (!tool) lastList.current = category || support ? route : '';
+  const here = tool ? CATEGORIES.find((c) => c.tools.includes(tool.id))?.id : lastList.current;
+  const tab = TABS.findIndex((t) => t.id === here);
+  const open = (id) => {
+    setQuery('');
+    go(id);
+  };
   const active = drag === null ? tab : Math.round(drag);
 
   /* Geser gelembung menu bawah dengan jari, lepas untuk pindah halaman */
@@ -128,7 +145,7 @@ export default function Page() {
     setDrag(indexAt(e));
   };
   const releaseTab = (e) => {
-    if (press.current?.moved) go(TABS[Math.round(indexAt(e))].id);
+    if (press.current?.moved) open(TABS[Math.round(indexAt(e))].id);
     press.current = null;
     setDrag(null);
   };
@@ -141,11 +158,11 @@ export default function Page() {
 
   return (
     <>
-      {intro && <Splash name="Relic" onLeave={() => setShown(true)} onDone={() => { setIntro(false); setShown(true); }} />}
+      {intro && <Splash name="Relic" by={`RELIC ${VERSION} BY NAREN`} onLeave={() => setShown(true)} onDone={() => { setIntro(false); setShown(true); }} />}
       {tool && (
         <header className="navbar">
           <div className="mx-auto grid h-16 max-w-5xl grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 px-4">
-            <button onClick={() => go('')} aria-label="Kembali" className="glass glass-button">
+            <button onClick={() => go(lastList.current)} aria-label="Kembali" className="glass glass-button">
               <ChevronLeft size={22} />
             </button>
             <h1 className="truncate text-center text-base font-bold">{tool.name}</h1>
@@ -172,36 +189,44 @@ export default function Page() {
                 </button>
               </div>
             </div>
-            <label className={`${enter} flex h-11 items-center gap-2.5 rounded-full bg-(--fill) px-4 text-(--muted) focus-within:outline-2 focus-within:outline-(--accent)`}>
-              <Search size={18} />
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari alat" aria-label="Cari alat" className="min-w-0 flex-1 bg-transparent text-(--text) outline-none" />
-            </label>
-            <div className="mt-6 grid gap-6 md:grid-cols-3 md:items-start">
-              {GROUPS.map((title, g) => {
-                const rows = list.filter((t) => t.group === g);
-                if (!rows.length) return null;
-                return (
-                  <section key={title} className={enter} style={{ '--d': g + 1 }}>
-                    <h2 className="mb-2 px-4 text-sm font-semibold text-(--muted)">{title}</h2>
-                    <div className="group">
-                      {rows.map((t) => (
-                        <button key={t.id} onClick={() => go(t.id)} className="row">
-                          <span className="row-icon"><t.Icon size={19} /></span>
-                          <span className="row-body">
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-[15px] font-semibold">{t.name}</span>
-                              <span className="block text-[13px] text-(--muted)">{t.short}</span>
-                            </span>
-                            <ChevronRight size={18} className="flex-none text-(--muted)" />
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
-            </div>
-            {!list.length && <p className="mt-6 text-center text-sm text-(--muted)">Tidak ada alat bernama “{query.trim()}”.</p>}
+            {support ? (
+              <div className={enter}>
+                <SupportPage />
+              </div>
+            ) : (
+              <div key={route} className={category ? 'mx-auto max-w-xl' : ''}>
+                <label className={`${enter} flex h-11 items-center gap-2.5 rounded-full bg-(--fill) px-4 text-(--muted) focus-within:outline-2 focus-within:outline-(--accent)`}>
+                  <Search size={18} />
+                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari alat" aria-label="Cari alat" className="min-w-0 flex-1 bg-transparent text-(--text) outline-none" />
+                </label>
+                <div className={`mt-6 grid gap-6 ${category ? '' : 'md:grid-cols-2 md:items-start lg:grid-cols-4'}`}>
+                  {(category ? [category] : CATEGORIES).map((c, g) => {
+                    const rows = c.tools.map((id) => list.find((t) => t.id === id)).filter(Boolean);
+                    if (!rows.length) return null;
+                    return (
+                      <section key={c.id} className={enter} style={{ '--d': g + 1 }}>
+                        <h2 className="mb-2 px-4 text-sm font-semibold text-(--muted)">{c.label}</h2>
+                        <div className="group">
+                          {rows.map((t) => (
+                            <button key={t.id} onClick={() => go(t.id)} className="row">
+                              <span className="row-icon"><t.Icon size={19} /></span>
+                              <span className="row-body">
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-[15px] font-semibold">{t.name}</span>
+                                  <span className="block text-[13px] text-(--muted)">{t.short}</span>
+                                </span>
+                                <ChevronRight size={18} className="flex-none text-(--muted)" />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </div>
+                {!list.some((t) => !category || category.tools.includes(t.id)) && <p className="mt-6 text-center text-sm text-(--muted)">Tidak ada alat bernama “{query.trim()}”.</p>}
+              </div>
+            )}
           </>
         ) : (
           <div key={route} className="pt-4">
@@ -219,7 +244,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.23, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        RELIC {VERSION} BY NAREN. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>
@@ -227,7 +252,7 @@ export default function Page() {
           <span key={tab} />
         </span>
         {TABS.map((t, i) => (
-          <button key={t.label} className="tab" aria-current={i === tab ? 'page' : undefined} data-on={i === active ? '' : undefined} onClick={() => go(t.id)}>
+          <button key={t.label} className="tab" aria-current={i === tab ? 'page' : undefined} data-on={i === active ? '' : undefined} onClick={() => open(t.id)}>
             <t.Icon size={21} />
             {t.label}
           </button>
