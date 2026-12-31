@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AtSign, UserRound, Swords, Users, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, Clapperboard, Gamepad2, Heart, MessageCircle, MessagesSquare, Moon, Music, Pin, Search, Smile, Sun, UserSearch } from 'lucide-react';
+import { AtSign, UserRound, Swords, Users, Crosshair, Type, Bell, ChevronLeft, ChevronRight, CircleHelp, Download, Eraser, ImageUp, LayoutGrid, Clapperboard, Gamepad2, Heart, MessageCircle, MessagesSquare, Moon, Music, Pin, QrCode, Images, Search, Smile, Sun, UserSearch } from 'lucide-react';
 import BratTool from '../components/BratTool';
 import CapCutTool from '../components/CapCutTool';
 import ChatTool from '../components/ChatTool';
@@ -18,6 +18,7 @@ import StalkTool from '../components/StalkTool';
 import LoginTool from '../components/LoginTool';
 import EraseTool from '../components/EraseTool';
 import { GrungeTool, LobbyFFTool, MlTool } from '../components/TextTools';
+import { QrisTool, TestiTool } from '../components/DesignTools';
 import LobbyMLTool from '../components/LobbyMLTool';
 import SupportPage from '../components/SupportPage';
 import { VERSION } from '../lib/version';
@@ -25,6 +26,8 @@ import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
 const TOOLS = [
+  { id: 'qris', name: 'Design QRIS', short: '5 design, nama toko bisa diganti', desc: 'Pilih design, masukkan foto QRIS, lalu download.', Icon: QrCode, View: QrisTool },
+  { id: 'testi', name: 'Design Testimoni', short: 'Masukkan testi dari galeri', desc: 'Pilih design, masukkan foto testi, lalu download.', Icon: Images, View: TestiTool },
   { id: 'lobbyml', name: 'Lobby ML', short: 'Nama, foto, dan rank diganti', desc: 'Ganti nama dan foto profil, lalu download.', Icon: Users, View: LobbyMLTool },
   { id: 'ml', name: 'Gameplay ML', short: 'Pilih hero, isi nama', desc: 'Pilih hero, ketik nama, lalu download.', Icon: Swords, View: MlTool },
   { id: 'ff', name: 'Lobby FF', short: '16 lobby, nama bisa diganti', desc: 'Pilih lobby, ketik nama, lalu download.', Icon: Crosshair, View: LobbyFFTool },
@@ -47,7 +50,7 @@ const TOOLS = [
 const LOGIN = { id: 'masuk', name: 'Login admin', desc: 'Khusus pengelola Relic.', View: LoginTool };
 const CATEGORIES = [
   { id: 'jj', label: 'Bahan JJ', tools: ['notif', 'catatan', 'chat', 'tanya', 'grunge', 'brat'] },
-  { id: 'downloader', label: 'Downloader', tools: ['tiktok', 'pinterest', 'capcut', 'foto', 'mp3', 'hapuswm'] },
+  { id: 'downloader', label: 'Downloader', tools: ['qris', 'testi', 'tiktok', 'pinterest', 'capcut', 'foto', 'mp3', 'hapuswm'] },
   { id: 'game', label: 'Game', tools: ['ml', 'ff', 'lobbyml'] },
   { id: 'stalker', label: 'Stalker', tools: ['stalk', 'igstalk'] },
 ];

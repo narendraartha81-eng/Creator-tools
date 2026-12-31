@@ -133,6 +133,20 @@ body {
   font-display: swap;
 }
 @font-face {
+  font-family: RelicTall;
+  font-weight: 700;
+  src: url('/fonts/relic-tinggi.woff') format('woff');
+}
+@font-face {
+  font-family: RelicPoster;
+  src: url('/fonts/relic-poster.woff') format('woff');
+}
+@font-face {
+  font-family: RelicHeavy;
+  font-weight: 800;
+  src: url('/fonts/relic-tebal.woff') format('woff');
+}
+@font-face {
   font-family: RelicML;
   font-weight: 400;
   src: url('/fonts/relic-ml2.woff') format('woff');
