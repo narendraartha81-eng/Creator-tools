@@ -1,6 +1,6 @@
 'use client';
 
-/* Lobby ML: foto lobby asli (nama lama sudah dibersihkan), nama dan foto profil ditulis ulang. */
+/* Lobby ML: foto lobby asli (nama lama sudah dibersihkan), nama, foto profil, dan rank bisa diganti. */
 import { useEffect, useRef, useState } from 'react';
 import { saveBlob, toBlob } from '../lib/files';
 
@@ -25,6 +25,8 @@ const PINK = ['crown', 'wings', 'ring', 'hero', 'badge'];
 const LOBBIES = [
   {
     id: 1,
+    rankY: 420,
+    rankX: 1466,
     slots: ['crown', 'wings', 'star', 'hero', 'badge'],
     first: 'ringFirst',
     flags: slotFlags([[232, 220], [448, 220], [665, 220], [882, 220], [1099, 220]]),
@@ -35,6 +37,8 @@ const LOBBIES = [
   },
   {
     id: 2,
+    rankY: 422,
+    rankX: 1466,
     slots: PINK,
     first: 'lotus',
     flags: slotFlags([[238, 228], [453, 228], [670, 228], [888, 228], [1104, 228]]),
@@ -45,6 +49,8 @@ const LOBBIES = [
   },
   {
     id: 3,
+    rankY: 429,
+    rankX: 1512,
     slots: PINK,
     first: 'lotus',
     flags: slotFlags([[235, 229], [449, 229], [666, 228], [882, 228], [1098, 229]]),
@@ -58,6 +64,22 @@ const LOBBIES = [
 /* 0-4 = lima pemain di lobby (pemain 2-5 juga muncul di daftar teman), 5 = teman paling atas */
 const PEOPLE = ['Pemain 1 (pemilik lobby)', 'Pemain 2', 'Pemain 3', 'Pemain 4', 'Pemain 5', 'Teman paling atas'];
 const START = ['Nama 1', 'Nama 2', 'Nama 3', 'Nama 4', 'Nama 5', 'Nama Teman'];
+/* [file, warna cahaya, sebutan] */
+const RANKS = [['ungu', '184,107,255', 'ungu'], ['putih', '240,212,255', 'putih'], ['oranye', '255,154,46', 'oranye'], ['biru', '72,198,255', 'biru']];
+const LIST_RANK_Y = [258, 381, 500, 621, 750];
+
+/* tutup logo lama dengan latar bersih, beri cahaya sewarna, lalu gambar logo pilihan */
+function emblem(ctx, clean, icon, key, cx, cy, h, [bx, by, bw, bh]) {
+  ctx.drawImage(clean, bx, by, bw, bh, bx, by, bw, bh);
+  const color = RANKS.find((r) => r[0] === key)[1];
+  const glow = ctx.createRadialGradient(cx, cy + h * 0.1, 0, cx, cy + h * 0.1, h * 0.7);
+  glow.addColorStop(0, `rgba(${color},.55)`);
+  glow.addColorStop(1, `rgba(${color},0)`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(bx, by, bw, bh);
+  const w = (h * icon.width) / icon.height;
+  ctx.drawImage(icon, cx - w / 2, cy - h / 2, w, h);
+}
 
 function avatar(ctx, base, photo, flag, key, listed) {
   if (!photo) return;
@@ -122,12 +144,17 @@ function plate(ctx, sprite, name, at, cy, h, centered) {
   ctx.restore();
 }
 
-function render(canvas, { lobby, base, sprite, names, photos }) {
+function render(canvas, { lobby, base, sprite, names, photos, ranks, clean, icons }) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, W, H);
   if (!base || !sprite) return;
   ctx.drawImage(base, 0, 0);
+  const ready = (person) => ranks[person] && clean && icons[ranks[person]];
   lobby.slots.forEach((key, i) => {
+    if (ready(i)) {
+      const cx = lobby.flags[i].x + 50;
+      emblem(ctx, clean, icons[ranks[i]], ranks[i], cx, lobby.rankY, 114, [cx - 76, lobby.rankY - 77, 152, 156]);
+    }
     avatar(ctx, base, photos[i], lobby.flags[i], key, false);
     plate(ctx, sprite, names[i], lobby.flags[i].x + 49, lobby.plateY, 25, true);
   });
@@ -135,6 +162,10 @@ function render(canvas, { lobby, base, sprite, names, photos }) {
   [5, 1, 2, 3, 4].forEach((person, row) => {
     avatar(ctx, base, photos[person], lobby.listFlags[row], row ? lobby.slots[person] : lobby.first, true);
     plate(ctx, sprite, names[person], lobby.listX, lobby.listY[row], 24, false);
+    if (ready(person)) {
+      const cy = LIST_RANK_Y[row];
+      emblem(ctx, clean, icons[ranks[person]], ranks[person], lobby.rankX, cy, 34, [lobby.rankX - 21, cy - 22, 42, 44]);
+    }
   });
 }
 
@@ -142,6 +173,7 @@ function useImage(src) {
   const [state, setState] = useState({ img: null, src: '' });
   useEffect(() => {
     let active = true;
+    if (!src) return undefined;
     const next = new Image();
     next.onload = () => active && setState({ img: next, src });
     next.onerror = () => active && setState({ img: null, src, error: true });
@@ -157,19 +189,26 @@ export default function LobbyMLTool() {
   const [id, setId] = useState(1);
   const [names, setNames] = useState(START);
   const [photos, setPhotos] = useState(Array(6).fill(null));
+  const [ranks, setRanks] = useState(Array(6).fill(''));
   const [font, setFont] = useState(false);
   const [message, setMessage] = useState('');
   const canvas = useRef(null);
   const lobby = LOBBIES[id - 1];
   const { img: base, error } = useImage(`/lobbyml/l${id}.webp`);
   const { img: sprite } = useImage('/lobbyml/plate.png');
+  /* latar bersih baru dimuat kalau ada rank yang diganti */
+  const { img: clean } = useImage(ranks.some(Boolean) ? `/lobbyml/l${id}-bersih.webp` : '');
+  const { img: ungu } = useImage('/lobbyml/rank-ungu.webp');
+  const { img: putih } = useImage('/lobbyml/rank-putih.webp');
+  const { img: oranye } = useImage('/lobbyml/rank-oranye.webp');
+  const { img: biru } = useImage('/lobbyml/rank-biru.webp');
 
   useEffect(() => {
     document.fonts.load(FONT).catch(() => {}).then(() => setFont(true));
   }, []);
   useEffect(() => {
-    render(canvas.current, { lobby, base, sprite, names, photos });
-  }, [lobby, base, sprite, names, photos, font]);
+    render(canvas.current, { lobby, base, sprite, names, photos, ranks, clean, icons: { ungu, putih, oranye, biru } });
+  }, [lobby, base, sprite, names, photos, ranks, clean, ungu, putih, oranye, biru, font]);
 
   const set = (list, i, value) => list.map((v, j) => (j === i ? value : v));
   const pick = async (i, file) => {
@@ -230,6 +269,14 @@ export default function LobbyMLTool() {
               </label>
               <input className="input min-w-0" aria-label={`Nama ${label}`} placeholder="Nama" maxLength={18} value={names[i]} onChange={(e) => setNames(set(names, i, e.target.value))} />
               {photos[i] && <button type="button" className="btn shrink-0 !px-4" aria-label={`Hapus foto ${label}`} onClick={() => setPhotos(set(photos, i, null))}>✕</button>}
+            </div>
+            <div className="mt-2 flex items-center gap-1.5" role="group" aria-label={`Rank ${label}`}>
+              <button type="button" aria-pressed={!ranks[i]} onClick={() => setRanks(set(ranks, i, ''))} className={`h-12 rounded-xl border-2 bg-(--fill) px-3 text-xs font-semibold ${ranks[i] ? 'border-transparent' : 'border-(--accent)'}`}>Rank asli</button>
+              {RANKS.map(([key, , name]) => (
+                <button key={key} type="button" aria-label={`Rank ${name}`} aria-pressed={ranks[i] === key} onClick={() => setRanks(set(ranks, i, key))} className={`grid size-12 place-items-center rounded-xl border-2 bg-(--fill) ${ranks[i] === key ? 'border-(--accent)' : 'border-transparent'}`}>
+                  <img src={`/lobbyml/rank-${key}.webp`} alt="" className="h-9 w-auto" />
+                </button>
+              ))}
             </div>
           </div>
         ))}

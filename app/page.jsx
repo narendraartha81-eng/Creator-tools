@@ -219,7 +219,7 @@ export default function Page() {
       </main>
 
       <footer className="px-4 pt-10 pb-32 text-center text-xs text-(--muted)">
-        Relic versi 2.22, developer Naren. Pakai dengan bijak dan hormati hak cipta.
+        Relic versi 2.23, developer Naren. Pakai dengan bijak dan hormati hak cipta.
       </footer>
 
       <nav className={`glass tabbar ${drag === null ? '' : 'is-dragging'}`} aria-label="Menu utama" onPointerDown={pressTab} onPointerMove={slideTab} onPointerUp={releaseTab} onPointerCancel={cancelTab}>

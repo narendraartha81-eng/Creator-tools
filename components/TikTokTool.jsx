@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CircleAlert, ClipboardPaste, Download, LoaderCircle, Music, Search } from 'lucide-react';
+import { CircleAlert, ClipboardPaste, Download, Images, LoaderCircle, Music, Search } from 'lucide-react';
 import { extractTikTokUrl } from '../lib/tiktok';
 import { saveBlob } from '../lib/files';
 
@@ -12,6 +12,7 @@ export default function TikTokTool() {
   const [video, setVideo] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [step, setStep] = useState(0);
 
   const paste = async () => {
     try {
@@ -41,13 +42,17 @@ export default function TikTokTool() {
     setBusy('');
   };
 
+  const grab = async (url, name) => {
+    const res = await fetch(proxy(url, name));
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Unduhan gagal.');
+    saveBlob(await res.blob(), name);
+  };
+
   const download = async (key, url, name) => {
     setBusy(key);
     setError('');
     try {
-      const res = await fetch(proxy(url, name));
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Unduhan gagal.');
-      saveBlob(await res.blob(), name);
+      await grab(url, name);
     } catch (err) {
       setError(err.message || 'Unduhan gagal.');
     }
@@ -55,6 +60,23 @@ export default function TikTokTool() {
   };
 
   const slug = video ? `tiktok-${(video.username || 'video').replace(/[^\w.-]/g, '')}` : '';
+  /* satu per satu dengan jeda, supaya browser HP tidak membuang sebagian file */
+  const downloadAll = async () => {
+    setBusy('all');
+    setError('');
+    const failed = [];
+    for (const [i, url] of video.images.entries()) {
+      setStep(i + 1);
+      try {
+        await grab(url, `${slug}-${i + 1}.jpg`);
+      } catch {
+        failed.push(i + 1);
+      }
+      await new Promise((done) => setTimeout(done, 700));
+    }
+    if (failed.length) setError(`Foto ${failed.join(', ')} gagal diunduh. Coba tombol satuannya.`);
+    setBusy('');
+  };
   const options = video
     ? [
         video.hd && ['hd', 'Download HD (No Watermark)', video.hd, `${slug}-hd.mp4`, Download],
@@ -89,6 +111,12 @@ export default function TikTokTool() {
           {video.cover && <img src={proxy(video.cover, 'cover.jpg', true)} alt="Thumbnail video" className="mx-auto max-h-96 rounded-2xl" />}
           <h2 className="font-semibold break-words">{video.title}</h2>
           <p className="text-sm text-(--muted)">{video.author}{video.username && ` · @${video.username}`}</p>
+          {video.images.length > 1 && (
+            <button type="button" className="btn btn-primary" disabled={!!busy} onClick={downloadAll}>
+              {busy === 'all' ? <LoaderCircle size={18} className="animate-spin" /> : <Images size={18} />}
+              {busy === 'all' ? `Mengunduh ${step} dari ${video.images.length}...` : `Download Semua Foto (${video.images.length})`}
+            </button>
+          )}
           {options.map(([key, label, url, name, Icon]) => (
             <button key={key} className="btn btn-primary" disabled={!!busy} onClick={() => download(key, url, name)}>
               {busy === key ? <LoaderCircle size={18} className="animate-spin" /> : <Icon size={18} />}

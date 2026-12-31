@@ -92,10 +92,10 @@ SCENES.push(...[14, 15, 16].map((id) => ({ id, slots: tall, k: 1448 / 1080 })));
    k = perbandingan tinggi bar nama di foto ini dengan bar di foto tegak */
 const SQUAD_K = 0.453;
 const squad = [[813, 688], [513, 625], [1112, 625], [1388, 537.5]].map(([x, y]) => ({ x: x + 12.5, y, w: 154 }));
-const SQUADS = [7, 8, 9, 10, 11, 12, 13].map((id) => ({ id, slots: squad, k: SQUAD_K }));
+const SQUADS = [7, 8, 9, 10, 11, 12, 13].map((id) => ({ id, slots: squad, k: SQUAD_K, profile: true }));
 const SQUAD_LABELS = ['Nama kamu (tengah)', 'Teman kiri', 'Teman kanan', 'Teman paling kanan'];
 
-function renderLobbyFF(canvas, { img, slots, k, names, zoom }) {
+function renderLobbyFF(canvas, { img, slots, k, profile, names, zoom }) {
   if (!img) return;
   canvas.width = img.naturalWidth;
   canvas.height = img.naturalHeight;
@@ -122,13 +122,29 @@ function renderLobbyFF(canvas, { img, slots, k, names, zoom }) {
     ctx.fillText(names[i], 0, 0);
     ctx.restore();
   });
+  if (profile) {
+    /* bar profil kiri atas memakai nama kamu (slot pertama) */
+    ctx.save();
+    ctx.font = '700 25px RelicNick, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,.85)';
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 1.5;
+    ctx.translate(131, 25);
+    ctx.scale(Math.min(1, 205 / (ctx.measureText(names[0]).width || 1)), 1);
+    ctx.fillText(names[0], 0, 0);
+    ctx.restore();
+  }
   if (!zoom) return;
   /* potongan bar nama diperbesar, karena tulisannya kecil sekali di layar HP */
   zoom.width = 1040;
-  zoom.height = 192;
+  zoom.height = 304;
   const z = zoom.getContext('2d');
   z.imageSmoothingQuality = 'high';
   slots.forEach((slot, i) => z.drawImage(canvas, slot.x - 142.5, slot.y - 24, 260, 48, (i % 2) * 520, Math.floor(i / 2) * 96, 520, 96));
+  if (profile) z.drawImage(canvas, 60, 0, 290, 61, 260, 195, 520, 109);
 }
 
 export function LobbyFFTool() {
@@ -139,7 +155,7 @@ export function LobbyFFTool() {
   const [error, setError] = useState('');
   const wide = SQUADS.some((scene) => scene.id === id);
   const scenes = wide ? SQUADS : SCENES;
-  const { slots, k } = scenes.find((scene) => scene.id === id);
+  const { slots, k, profile } = scenes.find((scene) => scene.id === id);
   useEffect(() => {
     let active = true;
     const next = new Image();
@@ -153,10 +169,10 @@ export function LobbyFFTool() {
     };
   }, [id]);
   /* jangan menulis nama di posisi foto baru selagi foto lama masih tampil */
-  const data = useMemo(() => ({ img: img?.id === id ? img.el : null, slots, k, names, zoom }), [img, id, slots, k, names, zoom]);
+  const data = useMemo(() => ({ img: img?.id === id ? img.el : null, slots, k, profile, names, zoom }), [img, id, slots, k, profile, names, zoom]);
   const canvas = useCanvas(renderLobbyFF, data);
   return (
-    <Layout canvas={canvas} file={`lobby-ff-${id}.png`} below={wide ? <canvas ref={setZoom} width={1040} height={192} aria-label="Nama diperbesar" className="mt-2 block h-auto w-full rounded-xl" /> : null}>
+    <Layout canvas={canvas} file={`lobby-ff-${id}.png`} below={wide ? <canvas ref={setZoom} width={1040} height={304} aria-label="Nama diperbesar" className="mt-2 block h-auto w-full rounded-xl" /> : null}>
       <Segmented label="Jenis lobby" options={[[false, 'Sendiri / berdua'], [true, 'Berempat']]} value={wide} onChange={(v) => setId((v ? SQUADS : SCENES)[0].id)} />
       <div>
         <span className="label">Pilih lobby</span>
