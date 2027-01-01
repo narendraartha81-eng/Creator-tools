@@ -151,3 +151,26 @@ body {
   font-weight: 400;
   src: url('/fonts/relic-ml2.woff') format('woff');
 }
+
+/* alat potong foto */
+.crop-box { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); touch-action: none; cursor: move; }
+.crop-grid { position: absolute; inset: 0; pointer-events: none; --l: linear-gradient(rgba(255, 255, 255, .4), rgba(255, 255, 255, .4)); background: var(--l) 0 33.33% / 100% 1px, var(--l) 0 66.66% / 100% 1px, var(--l) 33.33% 0 / 1px 100%, var(--l) 66.66% 0 / 1px 100%; background-repeat: no-repeat; }
+.crop-handle { position: absolute; width: min(40px, 34%); height: min(40px, 34%); touch-action: none; }
+.crop-handle::after { content: ''; position: absolute; border: 0 solid #fff; }
+.crop-nw { top: 0; left: 0; }
+.crop-ne { top: 0; right: 0; }
+.crop-sw { bottom: 0; left: 0; }
+.crop-se { bottom: 0; right: 0; }
+.crop-n { top: 0; left: 50%; translate: -50% 0; }
+.crop-s { bottom: 0; left: 50%; translate: -50% 0; }
+.crop-w { left: 0; top: 50%; translate: 0 -50%; }
+.crop-e { right: 0; top: 50%; translate: 0 -50%; }
+.crop-nw::after, .crop-ne::after, .crop-sw::after, .crop-se::after { width: min(18px, 100%); height: min(18px, 100%); }
+.crop-nw::after { top: -2px; left: -2px; border-width: 5px 0 0 5px; }
+.crop-ne::after { top: -2px; right: -2px; border-width: 5px 5px 0 0; }
+.crop-sw::after { bottom: -2px; left: -2px; border-width: 0 0 5px 5px; }
+.crop-se::after { bottom: -2px; right: -2px; border-width: 0 5px 5px 0; }
+.crop-n::after { top: -2px; left: 8px; right: 8px; border-top-width: 5px; }
+.crop-s::after { bottom: -2px; left: 8px; right: 8px; border-bottom-width: 5px; }
+.crop-w::after { left: -2px; top: 8px; bottom: 8px; border-left-width: 5px; }
+.crop-e::after { right: -2px; top: 8px; bottom: 8px; border-right-width: 5px; }

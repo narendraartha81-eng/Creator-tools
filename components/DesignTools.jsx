@@ -4,7 +4,8 @@
    foto dari galeri dimasukkan ke bingkainya, lalu tulisannya digambar ulang. */
 import { useEffect, useRef, useState } from 'react';
 import { saveBlob, toBlob, loadImage } from '../lib/files';
-import { FileButton, Segmented, Slider, ToolLayout } from './ui';
+import Cropper, { FULL, toCanvas } from './Cropper';
+import { FileButton, Segmented, ToolLayout } from './ui';
 
 const TALL = 'RelicTall, "Arial Narrow", sans-serif';
 const POSTER = 'RelicPoster, Impact, sans-serif';
@@ -106,21 +107,35 @@ function brush(ctx, text, { cx, cy, cap, width, colors, outline }) {
   ctx.drawImage(layer, cx - layer.width / 2, cy - base + cap / 2);
 }
 
-/* foto masuk kotak; "penuh" memotong tepi, "utuh" menampilkan semua */
-function place(ctx, img, [x, y, w, h], mode) {
-  const ratio = img.width / img.height / (w / h);
+/* gambar bagian foto yang dipilih, dipaskan di tengah titik (cx, cy) */
+function drawCrop(ctx, { src, crop }, cx, cy, w, h, choose = Math.min) {
+  const sw = src.width * crop.w;
+  const sh = src.height * crop.h;
+  const fit = choose(w / sw, h / sh);
+  ctx.drawImage(src, src.width * crop.x, src.height * crop.y, sw, sh, cx - (sw * fit) / 2, cy - (sh * fit) / 2, sw * fit, sh * fit);
+}
+
+/* foto masuk kotak; "penuh" memotong tepi, "utuh" menampilkan semua dengan latar buram */
+function place(ctx, photo, [x, y, w, h], mode) {
+  const { src, crop } = photo;
+  const ratio = (src.width * crop.w) / (src.height * crop.h) / (w / h);
   const cover = mode === 'penuh' || (mode === 'auto' && ratio > 0.75 && ratio < 1.34);
-  const draw = (scale) => ctx.drawImage(img, x + (w - img.width * scale) / 2, y + (h - img.height * scale) / 2, img.width * scale, img.height * scale);
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
   if (!cover) {
-    draw(Math.max(w / img.width, h / img.height));
-    ctx.fillStyle = 'rgba(8,10,18,.72)';
+    const tiny = document.createElement('canvas');
+    tiny.width = 24;
+    tiny.height = Math.round((24 * h) / w) || 1;
+    drawCrop(tiny.getContext('2d'), photo, 12, tiny.height / 2, tiny.width, tiny.height, Math.max);
+    if ('filter' in ctx) ctx.filter = 'blur(18px)';
+    ctx.drawImage(tiny, x - 30, y - 30, w + 60, h + 60);
+    if ('filter' in ctx) ctx.filter = 'none';
+    ctx.fillStyle = 'rgba(8,10,18,.45)';
     ctx.fillRect(x, y, w, h);
   }
-  draw((cover ? Math.max : Math.min)(w / img.width, h / img.height));
+  drawCrop(ctx, photo, x + w / 2, y + h / 2, w, h, cover ? Math.max : Math.min);
   ctx.restore();
 }
 
@@ -216,25 +231,25 @@ function Preview({ canvas, ready, error, file }) {
 function usePhotos(count) {
   const [photos, setPhotos] = useState(Array(count).fill(null));
   const [message, setMessage] = useState('');
+  const change = (i, photo) => setPhotos((list) => list.map((p, n) => (n === i ? photo : p)));
   const pick = async (i, file) => {
     try {
-      const img = await loadImage(file);
-      setPhotos((list) => list.map((p, n) => (n === i ? img : p)));
+      change(i, { src: toCanvas(await loadImage(file)), crop: FULL });
       setMessage('');
     } catch (e) {
       setMessage(e.message);
     }
   };
-  return [photos, pick, message];
+  return { photos, pick, change, message };
 }
 
 /* ---------- QRIS ---------- */
-const rh = (id, name, top, bottom, colors, edge, center, front) => ({ id, name, size: 1254, scale: 1, title: { top, bottom, colors, edge }, box: [...center, 380], front });
+const rh = (id, name, top, bottom, colors, edge, center, note, front, pay = [690, 850]) => ({ id, name, size: 1254, scale: 1, title: { top, bottom, colors, edge }, box: [...center, 380], note, pay, front });
 const QRIS = [
-  rh('q1', 'Biru', 58, 298, ['#e4efff', '#eef6ff', '#a9c9f8', '#8fb8fa'], '#0a1c5c', [958, 655]),
-  rh('q2', 'Merah', 58, 298, ['#f6e9f4', '#ece3ec', '#d6ced8', '#bda4c4'], '#2a0520', [959, 655], 'q2f'),
-  rh('q3', 'Ungu', 58, 298, ['#e9e4ee', '#f4f1f7', '#d2ccd9', '#c6bfd2'], '#1c0638', [958, 642]),
-  rh('q4', 'Hijau', 50, 276, ['#ffffff', '#f3fdf3', '#d6f6da', '#b2eebd'], '#03300f', [958, 621], 'q4f'),
+  rh('q1', 'Biru', 58, 298, ['#e4efff', '#eef6ff', '#a9c9f8', '#8fb8fa'], '#0a1c5c', [958, 655], [963, 958]),
+  rh('q2', 'Merah', 58, 298, ['#f6e9f4', '#ece3ec', '#d6ced8', '#bda4c4'], '#2a0520', [959, 655], [959, 963], 'q2f'),
+  rh('q3', 'Ungu', 58, 298, ['#e9e4ee', '#f4f1f7', '#d2ccd9', '#c6bfd2'], '#1c0638', [958, 642], [962, 954]),
+  rh('q4', 'Hijau', 50, 276, ['#ffffff', '#f3fdf3', '#d6f6da', '#b2eebd'], '#03300f', [958, 621], [956, 956], 'q4f', [915, 590]),
   { id: 'q5', name: 'Scan biru', size: 736, scale: 2, box: [469, 347, 252] },
 ];
 
@@ -243,10 +258,8 @@ export function QrisTool() {
   const [store, setStore] = useState('Nama Toko Kamu');
   const [wa, setWa] = useState('whatsapp');
   const [ig, setIg] = useState('instagram');
-  const [zoom, setZoom] = useState(100);
-  const [dx, setDx] = useState(0);
-  const [dy, setDy] = useState(0);
-  const [[photo], pick, message] = usePhotos(1);
+  const [pay, setPay] = useState('DANA, GoPay, OVO, Transfer Bank');
+  const { photos: [photo], pick, change, message } = usePhotos(1);
   const design = QRIS.find((d) => d.id === id);
   const { images, error } = useAssets(design.front ? [id, design.front] : [id]);
   const canvas = useRef(null);
@@ -266,6 +279,13 @@ export function QrisTool() {
       const cap = t.bottom - t.top;
       words(ctx, up(store), { font: TALL, weight: 700, x: 627, top: t.top, cap, width: 1150, squeeze: 0.74, fill: gradient(ctx, t.top, t.bottom, t.colors), stroke: t.edge, line: 10, shadow: 'rgba(0,0,0,.75)' });
       if (images[1]) ctx.drawImage(images[1], 0, 0);
+      const [nx, ny] = design.note;
+      const body = { font: 'Roboto, Arial, sans-serif', weight: 500, x: nx, cap: 19, width: 468, fill: '#fff' };
+      words(ctx, 'TULIS NAMAMU DI KETERANGAN', { font: TALL, weight: 700, x: nx, top: ny + 6, cap: 33, width: 468, squeeze: 0.95, fill: '#f4f4fa' });
+      words(ctx, 'Lalu kirim screenshot bukti bayar', { ...body, top: ny + 62 });
+      words(ctx, 'untuk dicek.', { ...body, top: ny + 94 });
+      const list = pay.split(',').map((p) => p.trim()).filter(Boolean).join('   |   ');
+      words(ctx, list, { font: HEAVY, weight: 800, x: design.pay[0], top: 1167, cap: 29, width: design.pay[1], fill: '#fff', shadow: 'rgba(0,0,0,.8)' });
     } else {
       const text = { font: HEAVY, weight: 800, top: 662, cap: 23, align: 'left', fill: '#10162b', stroke: '#fff', line: 6 };
       words(ctx, wa, { ...text, x: 358, width: 150 });
@@ -283,15 +303,13 @@ export function QrisTool() {
     ctx.fillStyle = '#fff';
     ctx.fillRect(x, y, side, side);
     if (photo) {
-      const fit = (Math.min(side / photo.width, side / photo.height) * zoom) / 100;
-      const w = photo.width * fit;
-      const h = photo.height * fit;
-      ctx.drawImage(photo, cx - w / 2 + (dx / 100) * side, cy - h / 2 + (dy / 100) * side, w, h);
+      /* sisakan tepi putih supaya kode QR tetap terbaca */
+      drawCrop(ctx, photo, cx, cy, side * 0.9, side * 0.9);
     } else {
       emptySlot(ctx, [x, y, side, side], 'FOTO QRIS');
     }
     ctx.restore();
-  }, [images, design, store, wa, ig, zoom, dx, dy, photo]);
+  }, [images, design, store, wa, ig, pay, photo]);
 
   return (
     <ToolLayout
@@ -299,7 +317,10 @@ export function QrisTool() {
         <>
           <Picker label="Pilih design" list={QRIS} value={id} onChange={setId} />
           {design.title ? (
-            <Field label="Nama toko / JB" value={store} onChange={setStore} />
+            <>
+              <Field label="Nama toko / JB" value={store} onChange={setStore} />
+              <Field label="Pembayaran (pisahkan pakai koma)" value={pay} onChange={setPay} max={60} />
+            </>
           ) : (
             <>
               <Field label="Teks WhatsApp" value={wa} onChange={setWa} />
@@ -310,9 +331,12 @@ export function QrisTool() {
             {photo ? 'Ganti foto QRIS' : 'Pilih foto QRIS'}
           </FileButton>
           {message && <p className="text-sm text-red-400">{message}</p>}
-          <Slider label="Ukuran QRIS" min={50} max={250} value={zoom} show={`${zoom}%`} onChange={setZoom} />
-          <Slider label="Geser kiri kanan" min={-60} max={60} value={dx} onChange={setDx} />
-          <Slider label="Geser atas bawah" min={-60} max={60} value={dy} onChange={setDy} />
+          {photo && (
+            <>
+              <p className="text-sm opacity-70">Tarik sudutnya sampai pas di kode QR, seperti potong foto di galeri.</p>
+              <Cropper src={photo.src} crop={photo.crop} onChange={(p) => change(0, p)} />
+            </>
+          )}
           <p className="text-sm opacity-70">Setelah diunduh, coba scan dulu sebelum dibagikan.</p>
         </>
       }
@@ -338,7 +362,7 @@ const TESTI = [
     name: 'Testimoni biru',
     w: 736,
     h: 1308,
-    slots: [[20, 382, 314, 659], [393, 379, 314, 659]],
+    slots: [[26, 376, 314, 660], [398, 374, 316, 660]],
     labels: ['Foto kiri', 'Foto kanan'],
     fields: [['store', 'Nama toko'], ['title', 'Judul'], ['bottom', 'Tulisan bawah'], ['tiktok', 'Username TikTok'], ['wa', 'No WhatsApp']],
     start: { title: 'Testimonial', bottom: 'TRX all game' },
@@ -399,7 +423,8 @@ export function TestiTool() {
   const [id, setId] = useState('t1');
   const [values, setValues] = useState({});
   const [mode, setMode] = useState('auto');
-  const [photos, pick, message] = usePhotos(6);
+  const { photos, pick, change, message } = usePhotos(6);
+  const [editing, setEditing] = useState(null);
   const design = TESTI.find((d) => d.id === id);
   const offset = { t1: 0, t2: 3, t3: 5 }[id];
   const value = { ...BASE, ...design.start };
@@ -433,12 +458,33 @@ export function TestiTool() {
         <>
           <Picker label="Pilih design" list={TESTI} value={id} onChange={setId} />
           <div className="grid gap-2">
-            {design.slots.map((_, i) => (
-              <FileButton key={`${id}-${i}`} primary={!mine[i]} onFile={(f) => pick(offset + i, f)}>
-                {design.labels[i]}
-                {mine[i] ? ' ✓' : ''}
-              </FileButton>
-            ))}
+            {design.slots.map((_, i) => {
+              const n = offset + i;
+              return (
+                <div key={`${id}-${i}`} className="space-y-2">
+                  <div className="flex gap-2">
+                    <div className="grid flex-1">
+                      <FileButton
+                        primary={!mine[i]}
+                        onFile={(f) => {
+                          pick(n, f);
+                          setEditing(null);
+                        }}
+                      >
+                        {design.labels[i]}
+                        {mine[i] ? ' ✓' : ''}
+                      </FileButton>
+                    </div>
+                    {mine[i] && (
+                      <button type="button" className="btn" aria-expanded={editing === n} onClick={() => setEditing(editing === n ? null : n)}>
+                        {editing === n ? 'Selesai' : 'Potong'}
+                      </button>
+                    )}
+                  </div>
+                  {editing === n && mine[i] && <Cropper src={mine[i].src} crop={mine[i].crop} onChange={(p) => change(n, p)} />}
+                </div>
+              );
+            })}
           </div>
           {message && <p className="text-sm text-red-400">{message}</p>}
           <Segmented label="Ukuran foto" options={[['auto', 'Otomatis'], ['penuh', 'Penuh'], ['utuh', 'Utuh']]} value={mode} onChange={setMode} />
