@@ -147,6 +147,15 @@ body {
   src: url('/fonts/relic-tebal.woff') format('woff');
 }
 @font-face {
+  font-family: RelicBubble;
+  font-weight: 700;
+  src: url('/fonts/relic-gembul.woff') format('woff');
+}
+@font-face {
+  font-family: RelicScript;
+  src: url('/fonts/relic-sambung.woff') format('woff');
+}
+@font-face {
   font-family: RelicML;
   font-weight: 400;
   src: url('/fonts/relic-ml2.woff') format('woff');

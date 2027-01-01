@@ -26,7 +26,7 @@ import TikTokTool from '../components/TikTokTool';
 import { Segmented } from '../components/ui';
 
 const TOOLS = [
-  { id: 'qris', name: 'Design QRIS', short: '5 design, nama toko bisa diganti', desc: 'Pilih design, masukkan foto QRIS, lalu download.', Icon: QrCode, View: QrisTool },
+  { id: 'qris', name: 'Design QRIS', short: '11 design + bisa buat sendiri', desc: 'Pilih design, masukkan foto QRIS, lalu download.', Icon: QrCode, View: QrisTool },
   { id: 'testi', name: 'Design Testimoni', short: 'Masukkan testi dari galeri', desc: 'Pilih design, masukkan foto testi, lalu download.', Icon: Images, View: TestiTool },
   { id: 'lobbyml', name: 'Lobby ML', short: 'Nama, foto, dan rank diganti', desc: 'Ganti nama dan foto profil, lalu download.', Icon: Users, View: LobbyMLTool },
   { id: 'ml', name: 'Gameplay ML', short: 'Pilih hero, isi nama', desc: 'Pilih hero, ketik nama, lalu download.', Icon: Swords, View: MlTool },

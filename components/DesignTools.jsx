@@ -4,52 +4,10 @@
    foto dari galeri dimasukkan ke bingkainya, lalu tulisannya digambar ulang. */
 import { useEffect, useRef, useState } from 'react';
 import { saveBlob, toBlob, loadImage } from '../lib/files';
+import { HEAVY, POSTER, TALL, BUBBLE, SCRIPT, up, gradient, words, bubble, drawCrop, qrCard, loadFonts } from '../lib/draw';
 import Cropper, { FULL, toCanvas } from './Cropper';
+import QrisCustom from './QrisCustom';
 import { FileButton, Segmented, ToolLayout } from './ui';
-
-const TALL = 'RelicTall, "Arial Narrow", sans-serif';
-const POSTER = 'RelicPoster, Impact, sans-serif';
-const HEAVY = 'RelicHeavy, Montserrat, sans-serif';
-
-/* ---------- alat gambar ---------- */
-const up = (s) => (s || '').toUpperCase();
-
-function gradient(ctx, top, bottom, colors) {
-  const g = ctx.createLinearGradient(0, top, 0, bottom);
-  colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
-  return g;
-}
-
-/* Tulisan diatur dari tinggi huruf besarnya, lalu dirapatkan supaya muat di lebar kotak */
-function words(ctx, text, { font, weight = 400, x, top, cap, width, align = 'center', squeeze = 1, fill, stroke, line = 0, shadow, spacing = 0 }) {
-  if (!text) return;
-  ctx.save();
-  ctx.font = `${weight} 200px ${font}`;
-  const ratio = (ctx.measureText('H').actualBoundingBoxAscent || 145) / 200;
-  const size = cap / ratio;
-  ctx.font = `${weight} ${size}px ${font}`;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${spacing}px`;
-  const natural = ctx.measureText(text).width || 1;
-  const sx = Math.min(squeeze, width / natural);
-  ctx.translate(align === 'center' ? x - (natural * sx) / 2 : x, top + cap);
-  ctx.scale(sx, 1);
-  ctx.textBaseline = 'alphabetic';
-  ctx.lineJoin = 'round';
-  if (shadow) {
-    ctx.shadowColor = shadow;
-    ctx.shadowBlur = cap * 0.09;
-    ctx.shadowOffsetY = cap * 0.04;
-  }
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = line;
-    ctx.strokeText(text, 0, 0);
-    ctx.shadowColor = 'transparent';
-  }
-  ctx.fillStyle = fill;
-  ctx.fillText(text, 0, 0);
-  ctx.restore();
-}
 
 /* gaya kuas: huruf miring, huruf awal tiap kata lebih besar, ada goresan kering */
 function brush(ctx, text, { cx, cy, cap, width, colors, outline }) {
@@ -107,14 +65,6 @@ function brush(ctx, text, { cx, cy, cap, width, colors, outline }) {
   ctx.drawImage(layer, cx - layer.width / 2, cy - base + cap / 2);
 }
 
-/* gambar bagian foto yang dipilih, dipaskan di tengah titik (cx, cy) */
-function drawCrop(ctx, { src, crop }, cx, cy, w, h, choose = Math.min) {
-  const sw = src.width * crop.w;
-  const sh = src.height * crop.h;
-  const fit = choose(w / sw, h / sh);
-  ctx.drawImage(src, src.width * crop.x, src.height * crop.y, sw, sh, cx - (sw * fit) / 2, cy - (sh * fit) / 2, sw * fit, sh * fit);
-}
-
 /* foto masuk kotak; "penuh" memotong tepi, "utuh" menampilkan semua dengan latar buram */
 function place(ctx, photo, [x, y, w, h], mode) {
   const { src, crop } = photo;
@@ -156,7 +106,7 @@ function useAssets(files) {
   const key = files.join(',');
   useEffect(() => {
     let active = true;
-    const fonts = [`700 100px ${TALL}`, `400 100px ${POSTER}`, `800 100px ${HEAVY}`].map((f) => document.fonts.load(f).catch(() => {}));
+    const fonts = loadFonts();
     const images = key.split(',').map(
       (name) =>
         new Promise((resolve, reject) => {
@@ -166,7 +116,7 @@ function useAssets(files) {
           img.src = `/desain/${name}.webp`;
         })
     );
-    Promise.all([Promise.all(images), Promise.all(fonts)])
+    Promise.all([Promise.all(images), fonts])
       .then(([list]) => active && setState({ key, images: list }))
       .catch(() => active && setState({ key, images: null, error: true }));
     return () => {
@@ -251,9 +201,37 @@ const QRIS = [
   rh('q3', 'Ungu', 58, 298, ['#e9e4ee', '#f4f1f7', '#d2ccd9', '#c6bfd2'], '#1c0638', [958, 642], [962, 954]),
   rh('q4', 'Hijau', 50, 276, ['#ffffff', '#f3fdf3', '#d6f6da', '#b2eebd'], '#03300f', [958, 621], [956, 956], 'q4f', [915, 590]),
   { id: 'q5', name: 'Scan biru', size: 736, scale: 2, box: [469, 347, 252] },
+  /* tulisan nama toko digambar ulang di tempat nama aslinya */
+  { id: 'q6', name: 'Scan me cokelat', size: 736, scale: 1.6, box: [202, 333, 290, -0.6], fields: ['store', 'tagline'] },
+  { id: 'q7', name: 'Scan here oranye', size: 736, scale: 1.6, box: [196, 355, 262, -6.6], fields: ['store'] },
+  { id: 'q8', name: 'Scan here pink', size: 736, scale: 1.6, box: [465, 293, 336], fields: ['store'] },
+  { id: 'q9', name: 'Scan here abu', size: 736, scale: 1.6, box: [264, 478, 396] },
+  { id: 'q10', name: 'Payment biru', size: 736, height: 920, scale: 1.6, box: [232, 474, 400] },
+  { id: 'q11', name: 'Scan here merah', size: 736, scale: 1.6, box: [534, 467, 300, 8], fields: ['store'] },
 ];
 
+function storeText(ctx, id, store, tagline) {
+  if (id === 'q6') {
+    bubble(ctx, store, { x: 308, y: 634, cap: 66, width: 420, fill: ['#d3ab8c', '#96664a'], outer: '#8a5a40' });
+    bubble(ctx, tagline, { x: 310, y: 696, cap: 26, width: 430, fill: ['#a9744f', '#a9744f'], outer: '#a9744f', font: SCRIPT, weight: 400, thick: 0.8 });
+  }
+  if (id === 'q7') {
+    words(ctx, 'Jangan lupa kirim bukti', { font: HEAVY, weight: 800, x: 219, top: 535, cap: 14, width: 244, fill: '#d94f08' });
+    words(ctx, 'setelah transfer ya!', { font: HEAVY, weight: 800, x: 223, top: 563, cap: 14, width: 244, fill: '#d94f08' });
+    bubble(ctx, store, { x: 466, y: 646, cap: 74, width: 500, fill: ['#ffb866', '#f4600c'], outer: '#b93d06', angle: -2 });
+  }
+  if (id === 'q8') {
+    const [first, ...rest] = store.trim().split(/\s+/);
+    const style = { width: 240, fill: ['#ffdce9', '#ef8db5'], outer: '#d96f9b', angle: -3 };
+    bubble(ctx, first, { ...style, x: 142, y: rest.length ? 450 : 500, cap: 74 });
+    bubble(ctx, rest.join(' '), { ...style, x: 152, y: 545, cap: 66 });
+  }
+  if (id === 'q11') words(ctx, store, { font: BUBBLE, weight: 700, x: 272, top: 642, cap: 25, width: 200, fill: '#7c1f28' });
+}
+
 export function QrisTool() {
+  const [mode, setMode] = useState('jadi');
+  const [tagline, setTagline] = useState('safe and trusted');
   const [id, setId] = useState('q1');
   const [store, setStore] = useState('Nama Toko Kamu');
   const [wa, setWa] = useState('whatsapp');
@@ -266,8 +244,9 @@ export function QrisTool() {
 
   useEffect(() => {
     const el = canvas.current;
+    if (!el) return;
     el.width = design.size * design.scale;
-    el.height = design.size * design.scale;
+    el.height = (design.height || design.size) * design.scale;
     if (!images) return;
     const ctx = el.getContext('2d');
     ctx.scale(design.scale, design.scale);
@@ -286,58 +265,55 @@ export function QrisTool() {
       words(ctx, 'untuk dicek.', { ...body, top: ny + 94 });
       const list = pay.split(',').map((p) => p.trim()).filter(Boolean).join('   |   ');
       words(ctx, list, { font: HEAVY, weight: 800, x: design.pay[0], top: 1167, cap: 29, width: design.pay[1], fill: '#fff', shadow: 'rgba(0,0,0,.8)' });
-    } else {
+    } else if (design.id === 'q5') {
       const text = { font: HEAVY, weight: 800, top: 662, cap: 23, align: 'left', fill: '#10162b', stroke: '#fff', line: 6 };
       words(ctx, wa, { ...text, x: 358, width: 150 });
       words(ctx, ig, { ...text, x: 567, width: 158 });
-    }
-
-    const [cx, cy, side] = design.box;
-    const x = cx - side / 2;
-    const y = cy - side / 2;
-    ctx.save();
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, side, side, side * 0.06);
-    else ctx.rect(x, y, side, side);
-    ctx.clip();
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x, y, side, side);
-    if (photo) {
-      /* sisakan tepi putih supaya kode QR tetap terbaca */
-      drawCrop(ctx, photo, cx, cy, side * 0.9, side * 0.9);
     } else {
-      emptySlot(ctx, [x, y, side, side], 'FOTO QRIS');
+      storeText(ctx, design.id, store, tagline);
     }
-    ctx.restore();
-  }, [images, design, store, wa, ig, pay, photo]);
 
+    qrCard(ctx, photo, design.box);
+  }, [images, design, store, tagline, wa, ig, pay, photo, mode]);
+
+  const tabs = <Segmented options={[['jadi', 'Design jadi'], ['sendiri', 'Buat sendiri']]} value={mode} onChange={setMode} />;
+  const qrControls = (
+    <>
+      <FileButton primary onFile={(f) => pick(0, f)}>
+        {photo ? 'Ganti foto QRIS' : 'Pilih foto QRIS'}
+      </FileButton>
+      {message && <p className="text-sm text-red-400">{message}</p>}
+      {photo && (
+        <>
+          <p className="text-sm opacity-70">Tarik sudutnya sampai pas di kode QR, seperti potong foto di galeri.</p>
+          <Cropper src={photo.src} crop={photo.crop} onChange={(p) => change(0, p)} />
+        </>
+      )}
+      <p className="text-sm opacity-70">Setelah diunduh, coba scan dulu sebelum dibagikan.</p>
+    </>
+  );
+  if (mode === 'sendiri') return <QrisCustom tabs={tabs} qr={photo} qrControls={qrControls} Preview={Preview} />;
   return (
     <ToolLayout
       form={
         <>
+          {tabs}
           <Picker label="Pilih design" list={QRIS} value={id} onChange={setId} />
-          {design.title ? (
+          {design.title && (
             <>
               <Field label="Nama toko / JB" value={store} onChange={setStore} />
               <Field label="Pembayaran (pisahkan pakai koma)" value={pay} onChange={setPay} max={60} />
             </>
-          ) : (
+          )}
+          {design.id === 'q5' && (
             <>
               <Field label="Teks WhatsApp" value={wa} onChange={setWa} />
               <Field label="Teks Instagram" value={ig} onChange={setIg} />
             </>
           )}
-          <FileButton primary onFile={(f) => pick(0, f)}>
-            {photo ? 'Ganti foto QRIS' : 'Pilih foto QRIS'}
-          </FileButton>
-          {message && <p className="text-sm text-red-400">{message}</p>}
-          {photo && (
-            <>
-              <p className="text-sm opacity-70">Tarik sudutnya sampai pas di kode QR, seperti potong foto di galeri.</p>
-              <Cropper src={photo.src} crop={photo.crop} onChange={(p) => change(0, p)} />
-            </>
-          )}
-          <p className="text-sm opacity-70">Setelah diunduh, coba scan dulu sebelum dibagikan.</p>
+          {design.fields?.includes('store') && <Field label="Nama toko / JB" value={store} onChange={setStore} max={20} />}
+          {design.fields?.includes('tagline') && <Field label="Tulisan kecil" value={tagline} onChange={setTagline} max={28} />}
+          {qrControls}
         </>
       }
       preview={<Preview canvas={canvas} ready={Boolean(images && photo)} error={error} file={`design-qris-${id}.png`} />}
