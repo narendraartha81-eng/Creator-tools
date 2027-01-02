@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { saveBlob, toBlob, loadImage } from '../lib/files';
 import { HEAVY, POSTER, TALL, BUBBLE, SCRIPT, up, gradient, words, bubble, drawCrop, qrCard, loadFonts } from '../lib/draw';
+import { loadLogoFonts } from '../lib/logos';
 import Cropper, { FULL, toCanvas } from './Cropper';
 import QrisCustom from './QrisCustom';
 import { FileButton, Segmented, ToolLayout } from './ui';
@@ -106,7 +107,7 @@ function useAssets(files) {
   const key = files.join(',');
   useEffect(() => {
     let active = true;
-    const fonts = loadFonts();
+    const fonts = Promise.all([loadFonts(), loadLogoFonts()]);
     const images = key.split(',').map(
       (name) =>
         new Promise((resolve, reject) => {
@@ -385,11 +386,93 @@ const TESTI = [
     fields: [['store', 'Nama toko'], ['wa', 'No WhatsApp'], ['igml', 'Instagram JB MLBB'], ['igff', 'Instagram JB FF']],
     start: {},
   },
+  {
+    id: 't4',
+    name: 'Grid biru',
+    w: 736,
+    h: 920,
+    slots: [[52, 268, 308, 548], [376, 268, 308, 548]],
+    labels: ['Foto kiri', 'Foto kanan'],
+    fields: [['store', 'Nama toko'], ['title', 'Judul'], ['bottom', 'Tulisan bawah'], ['wa', 'No WhatsApp'], ['tiktok', 'Username TikTok']],
+    start: { title: 'Testimoni', bottom: 'Trusted seller' },
+  },
+  {
+    id: 't5',
+    name: 'Toska market',
+    w: 736,
+    h: 920,
+    slots: [[52, 268, 308, 548], [376, 268, 308, 548]],
+    labels: ['Foto kiri', 'Foto kanan'],
+    fields: [['store', 'Nama toko'], ['title', 'Judul'], ['bottom', 'Tulisan bawah'], ['wa', 'No WhatsApp'], ['tiktok', 'Username TikTok']],
+    start: { title: 'Testimoni', bottom: 'Fast respon' },
+  },
+  {
+    id: 't6',
+    name: 'Hitam silver',
+    w: 736,
+    h: 1308,
+    slots: [[36, 370, 316, 700], [384, 370, 316, 700]],
+    labels: ['Foto kiri', 'Foto kanan'],
+    fields: [['store', 'Nama toko'], ['title', 'Judul'], ['bottom', 'Tulisan bawah']],
+    start: { title: 'Testimoni present', bottom: 'Thanks for order!' },
+  },
+  {
+    id: 't7',
+    name: 'Monokrom',
+    w: 736,
+    h: 920,
+    slots: [[52, 300, 306, 500], [378, 300, 306, 500]],
+    labels: ['Foto kiri', 'Foto kanan'],
+    fields: [['store', 'Nama toko'], ['title', 'Judul'], ['bottom', 'Tulisan bawah'], ['wa', 'No WhatsApp'], ['tiktok', 'Username TikTok']],
+    start: { title: 'Testimoni', bottom: 'Thank you for trusting us' },
+  },
 ];
 
 const BASE = { store: 'Nama Toko', tiktok: '@namakamu', wa: '08xxxxxxxxxx', igml: '@namakamu.mlbb', igff: '@namakamu.ff' };
 
+/* huruf tebal berlapis: bayangan 3D, garis tepi, lalu isi */
+function solid(ctx, text, opt, side, deep = 8) {
+  for (let i = deep; i > 0; i -= 1) words(ctx, text, { ...opt, top: opt.top + i, fill: side, stroke: side, line: opt.line });
+  words(ctx, text, opt);
+}
+
+function frameText(ctx, id, v) {
+  const head = { font: POSTER, x: 368, width: 600, squeeze: 1.15 };
+  const small = { font: HEAVY, weight: 800, cap: 17, align: 'left' };
+  if (id === 't4') {
+    const white = { ...head, fill: '#fff', stroke: '#06225f', line: 14 };
+    solid(ctx, up(v.title), { ...white, top: 56, cap: 70 }, '#06225f');
+    solid(ctx, up(v.store), { ...white, top: 148, cap: 78 }, '#06225f');
+    words(ctx, up(v.bottom), { font: HEAVY, weight: 800, x: 368, top: 824, cap: 13, width: 400, fill: '#fff' });
+    words(ctx, v.wa, { ...small, x: 100, top: 863, width: 230, fill: '#06225f' });
+    words(ctx, v.tiktok, { ...small, x: 440, top: 863, width: 240, fill: '#06225f' });
+  }
+  if (id === 't5') {
+    solid(ctx, up(v.title), { ...head, top: 66, cap: 52, fill: '#fff', stroke: '#004a4c', line: 11 }, '#004a4c', 6);
+    solid(ctx, up(v.store), { ...head, top: 140, cap: 76, fill: gradient(ctx, 140, 216, ['#fff36b', '#ff9e0a']), stroke: '#004a4c', line: 13 }, '#004a4c');
+    words(ctx, up(v.bottom), { font: HEAVY, weight: 800, x: 368, top: 824, cap: 13, width: 400, fill: '#fff' });
+    words(ctx, v.wa, { ...small, x: 106, top: 861, width: 240, fill: '#004a4c' });
+    words(ctx, v.tiktok, { ...small, x: 436, top: 861, width: 230, fill: '#004a4c' });
+  }
+  if (id === 't6') {
+    words(ctx, `-${up(v.title)}-`, { ...head, top: 58, cap: 34, fill: '#fff' });
+    solid(ctx, v.store, { font: 'LogoKuas', x: 368, top: 176, cap: 100, width: 520, squeeze: 1.1, fill: gradient(ctx, 176, 276, ['#ffffff', '#f1f1f1', '#8d8d93', '#ffffff']), stroke: '#0a0a0a', line: 14 }, '#6b6b70', 7);
+    words(ctx, up(v.bottom), { ...head, top: 1168, cap: 52, fill: '#fff' });
+  }
+  if (id === 't7') {
+    ctx.save();
+    ctx.transform(1, 0, -0.16, 1, 22, 0);
+    solid(ctx, up(v.title), { ...head, top: 82, cap: 104, fill: gradient(ctx, 82, 186, ['#ffffff', '#e4e4e6', '#85858c', '#f4f4f6']), stroke: '#101012', line: 8 }, '#3c3c40', 7);
+    ctx.restore();
+    words(ctx, up(v.store), { font: HEAVY, weight: 800, x: 368, top: 214, cap: 34, width: 460, fill: '#fff', stroke: '#000', line: 7 });
+    words(ctx, v.bottom, { font: HEAVY, weight: 800, x: 368, top: 835, cap: 12, width: 380, fill: '#111' });
+    words(ctx, `WA ${v.wa}`, { ...small, cap: 13, x: 52, top: 864, width: 300, fill: '#fff' });
+    words(ctx, `TikTok ${v.tiktok}`, { ...small, cap: 13, align: 'center', x: 556, top: 864, width: 260, fill: '#fff' });
+  }
+}
+
 function testiText(ctx, id, v) {
+  frameText(ctx, id, v);
   if (id === 't1') {
     words(ctx, up(`${v.title} ${v.store}`), { font: POSTER, x: 22, top: 71, cap: 37, width: 692, align: 'left', squeeze: 0.92, fill: '#0d0d0f' });
     words(ctx, up(v.store), { font: HEAVY, weight: 800, x: 161, top: 434, cap: 20, width: 184, fill: '#0d0d0f' });
@@ -431,10 +514,10 @@ export function TestiTool() {
   const [id, setId] = useState('t1');
   const [values, setValues] = useState({});
   const [mode, setMode] = useState('auto');
-  const { photos, pick, change, message } = usePhotos(6);
+  const { photos, pick, change, message } = usePhotos(14);
   const [editing, setEditing] = useState(null);
   const design = TESTI.find((d) => d.id === id);
-  const offset = { t1: 0, t2: 3, t3: 5 }[id];
+  const offset = { t1: 0, t2: 3, t3: 5, t4: 6, t5: 8, t6: 10, t7: 12 }[id];
   const value = { ...BASE, ...design.start };
   Object.keys(values).forEach((k) => {
     const [owner, field] = k.split('.');
