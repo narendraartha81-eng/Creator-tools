@@ -1,73 +1,159 @@
 'use client';
 
-/* Buat Sendiri: foto karakter, pilih warna, pilih template */
+/* Buat Sendiri: design jadi yang karakternya dikosongkan, diisi karakter dari foto sendiri */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { loadImage } from '../lib/files';
-import { loadFonts } from '../lib/draw';
-import { COLORS, TEMPLATES, palette, prepareCharacter, sticker } from '../lib/qrisTemplates';
-import Cropper, { FULL, toCanvas } from './Cropper';
-import { FileButton, Segmented, Slider, ToolLayout } from './ui';
+import { loadImage, saveBlob, toBlob } from '../lib/files';
+import { qrCard } from '../lib/draw';
+import { COLORS, SPOTS, blank, drawCharacter, drawExtras, outline, recolor, rectOf } from '../lib/qrisSpots';
+import { toCanvas } from './Cropper';
+import ScribbleCut, { trim } from './ScribbleCut';
+import { FileButton, Slider } from './ui';
 
-function render(canvas, template, values, scale) {
-  canvas.width = Math.round(736 * scale);
-  canvas.height = Math.round(template.h * scale);
-  const ctx = canvas.getContext('2d');
-  ctx.scale(scale, scale);
-  ctx.imageSmoothingQuality = 'high';
-  template.draw(ctx, values);
+const START = { zoom: 100, x: 0, y: 0 };
+const clampZoom = (z) => Math.round(Math.min(220, Math.max(40, z)));
+
+/* foto PNG yang latarnya sudah bersih tidak perlu dicoret */
+function transparent(canvas) {
+  const { width, height } = canvas;
+  const px = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+  let clear = 0;
+  for (let i = 3; i < px.length; i += 4) if (px[i] < 40) clear += 1;
+  return clear > width * height * 0.05;
 }
 
-function Thumb({ template, values, active, onClick }) {
-  const canvas = useRef(null);
-  useEffect(() => render(canvas.current, template, values, 0.28));
-  return (
-    <button type="button" aria-label={template.name} aria-pressed={active} onClick={onClick} className={`rounded-xl border-2 p-0.5 ${active ? 'border-(--glow)' : 'border-transparent'}`}>
-      <canvas ref={canvas} className="block h-auto w-full rounded-lg" />
-    </button>
-  );
-}
-
-export default function QrisCustom({ tabs, qr, qrControls, Preview }) {
-  const [photo, setPhoto] = useState(null);
-  const [erase, setErase] = useState(true);
-  const [editing, setEditing] = useState(false);
-  const [color, setColor] = useState(COLORS[0][1]);
-  const [id, setId] = useState('m1');
-  const [store, setStore] = useState('Nama Toko');
-  const [tagline, setTagline] = useState('safe and trusted');
-  const [note1, setNote1] = useState('Jangan lupa kirim bukti');
-  const [note2, setNote2] = useState('setelah transfer ya!');
-  const [zoom, setZoom] = useState(100);
-  const [dx, setDx] = useState(0);
-  const [dy, setDy] = useState(0);
-  const [fonts, setFonts] = useState(false);
+export default function QrisCustom({ design, images, error, paintText, textKey, qr, head, fields, qrControls }) {
+  const spot = SPOTS[design.id];
+  const [source, setSource] = useState(null);
+  const [cut, setCut] = useState(null);
+  const [cutting, setCutting] = useState(false);
+  const [color, setColor] = useState(null);
+  const [pos, setPos] = useState(START);
   const [message, setMessage] = useState('');
   const canvas = useRef(null);
+  const input = useRef(null);
+  const panel = useRef(null);
+  const drag = useRef({ points: new Map(), start: null });
+
+  const width = design.size * design.scale;
+  const height = (design.height || design.size) * design.scale;
+
+  const back = useMemo(() => images && recolor(images[0], color, spot), [images, color, spot]);
+  const front = useMemo(() => images?.[1] && recolor(images[1], color, spot), [images, color, spot]);
+  const text = useMemo(() => {
+    if (!images) return null;
+    const layer = blank(width, height);
+    const ctx = layer.getContext('2d');
+    ctx.scale(design.scale, design.scale);
+    ctx.imageSmoothingQuality = 'high';
+    paintText(ctx);
+    return recolor(layer, color, spot);
+  }, [images, design, textKey, color, spot]); // eslint-disable-line react-hooks/exhaustive-deps
+  const art = useMemo(() => cut && outline(cut, spot, color), [cut, spot, color]);
 
   useEffect(() => {
-    let active = true;
-    loadFonts().then(() => active && setFonts(true));
-    return () => {
-      active = false;
-    };
+    const el = canvas.current;
+    el.width = width;
+    el.height = height;
+    if (!back) return;
+    const ctx = el.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.scale(design.scale, design.scale);
+    const w = design.size;
+    const h = design.height || design.size;
+    ctx.drawImage(back, 0, 0, w, h);
+    if (art) drawCharacter(ctx, art, cut, spot, pos);
+    if (front) ctx.drawImage(front, 0, 0, w, h);
+    if (art) drawExtras(ctx, art, cut, spot);
+    if (text) ctx.drawImage(text, 0, 0, w, h);
+    if (!art) {
+      const [x, y, aw, ah] = spot.area;
+      const size = design.size / 26;
+      const cx = x + aw / 2;
+      const cy = y + ah * 0.45;
+      ctx.font = `700 ${size}px Roboto, Arial, sans-serif`;
+      const pill = ctx.measureText('+ Foto kamu').width + size * 1.6;
+      ctx.fillStyle = 'rgba(0,0,0,.6)';
+      ctx.beginPath();
+      ctx.roundRect(cx - pill / 2, cy - size, pill, size * 2, size);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+ Foto kamu', cx, cy + 1);
+      ctx.textAlign = 'left';
+    }
+    qrCard(ctx, qr, design.box);
+  }, [back, front, text, art, cut, pos, qr, design, spot, width, height]);
+
+  /* selama karakternya digeser, halaman jangan ikut bergulir */
+  useEffect(() => {
+    const el = canvas.current;
+    const stop = (e) => drag.current.points.size && e.preventDefault();
+    el.addEventListener('touchmove', stop, { passive: false });
+    return () => el.removeEventListener('touchmove', stop);
   }, []);
 
-  const c = useMemo(() => palette(color), [color]);
-  const prepared = useMemo(() => photo && prepareCharacter(photo, erase), [photo, erase]);
-  const art = useMemo(() => prepared && { image: sticker(prepared, c.deep), cut: prepared.cut }, [prepared, c]);
-  const template = TEMPLATES.find((t) => t.id === id);
-  const values = { c, art, face: prepared?.image, qr, store, tagline, note1, note2, zoom, dx, dy };
-
+  useEffect(() => setPos(START), [design.id]);
   useEffect(() => {
-    if (fonts) render(canvas.current, template, values, 1.6);
-  });
+    if (cutting) panel.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [cutting]);
 
   const pick = async (file) => {
     try {
-      setPhoto({ src: toCanvas(await loadImage(file), 1600), crop: FULL });
-      setZoom(100);
-      setDx(0);
-      setDy(0);
+      const photo = toCanvas(await loadImage(file), 1600);
+      setMessage('');
+      setSource(photo);
+      setPos(START);
+      if (transparent(photo)) {
+        setCut(trim(photo));
+        setCutting(false);
+      } else {
+        setCut(null);
+        setCutting(true);
+      }
+    } catch (e) {
+      setMessage(e.message);
+    }
+  };
+
+  const at = (e) => {
+    const box = canvas.current.getBoundingClientRect();
+    const k = design.size / box.width;
+    return [(e.clientX - box.left) * k, (e.clientY - box.top) * k];
+  };
+  const inside = ([px, py], [x, y, w, h]) => px >= x && px <= x + w && py >= y && py <= y + h;
+  const begin = () => {
+    const list = [...drag.current.points.values()];
+    drag.current.start = { list, pos, gap: list[1] ? Math.hypot(list[0][0] - list[1][0], list[0][1] - list[1][1]) : 0 };
+  };
+  const down = (e) => {
+    const p = at(e);
+    if (!cut) return;
+    if (!drag.current.points.size && !inside(p, rectOf(cut, spot, pos))) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current.points.set(e.pointerId, p);
+    begin();
+  };
+  const move = (e) => {
+    const { points, start } = drag.current;
+    if (!points.has(e.pointerId)) return;
+    points.set(e.pointerId, at(e));
+    const list = [...points.values()];
+    if (list.length > 1 && start.gap) {
+      const gap = Math.hypot(list[0][0] - list[1][0], list[0][1] - list[1][1]);
+      setPos({ ...start.pos, zoom: clampZoom((start.pos.zoom * gap) / start.gap) });
+    } else {
+      setPos({ ...start.pos, x: start.pos.x + list[0][0] - start.list[0][0], y: start.pos.y + list[0][1] - start.list[0][1] });
+    }
+  };
+  const up = (e) => {
+    if (!drag.current.points.delete(e.pointerId)) return;
+    if (drag.current.points.size) begin();
+  };
+
+  const download = async () => {
+    try {
+      saveBlob(await toBlob(canvas.current), `design-qris-${design.id}-custom.png`);
       setMessage('');
     } catch (e) {
       setMessage(e.message);
@@ -75,85 +161,82 @@ export default function QrisCustom({ tabs, qr, qrControls, Preview }) {
   };
 
   return (
-    <ToolLayout
-      form={
-        <>
-          {tabs}
-          <div className="space-y-2">
-            <span className="label">1. Foto karakter</span>
-            <div className="flex gap-2">
-              <div className="grid flex-1">
-                <FileButton primary={!photo} onFile={pick}>
-                  {photo ? 'Ganti karakter' : 'Pilih foto karakter'}
-                </FileButton>
-              </div>
-              {photo && (
-                <button type="button" className="btn" aria-expanded={editing} onClick={() => setEditing(!editing)}>
-                  {editing ? 'Selesai' : 'Potong'}
-                </button>
-              )}
-            </div>
-            {message && <p className="text-sm text-red-400">{message}</p>}
-            {photo && editing && <Cropper src={photo.src} crop={photo.crop} onChange={setPhoto} />}
-            {prepared && !prepared.transparent && (
-              <>
-                <Segmented label="Hapus latar polos" options={[[true, 'Ya'], [false, 'Tidak']]} value={erase} onChange={setErase} />
-                {erase && !prepared.cut && <p className="text-sm opacity-70">Latarnya ramai, jadi dipasang seperti kartu foto. Pakai foto PNG tanpa latar supaya jadi stiker.</p>}
-              </>
-            )}
+    <div className="card mx-auto w-full max-w-xl min-w-0 space-y-4 p-4">
+      {head}
+      <canvas
+        ref={canvas}
+        aria-label="Hasil design"
+        className="mx-auto block h-auto w-full rounded-xl bg-black/20 select-none"
+        onClick={(e) => !cut && inside(at(e), spot.area) && input.current.click()}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      />
+      {error && <p className="text-sm text-red-400">Template gagal dimuat. Muat ulang halaman.</p>}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) pick(file);
+        }}
+      />
+      <div ref={panel} className="space-y-3">
+        <div className="flex gap-2">
+          <div className="grid flex-1">
+            <FileButton primary={!source} onFile={pick}>
+              {source ? 'Ganti karakter' : 'Pilih foto karakter'}
+            </FileButton>
           </div>
-
-          <div>
-            <span className="label">2. Warna</span>
-            <div className="flex flex-wrap items-center gap-2">
-              {COLORS.map(([name, hex]) => (
-                <button key={hex} type="button" aria-label={name} aria-pressed={color === hex} onClick={() => setColor(hex)} className={`size-9 rounded-full border-2 ${color === hex ? 'border-white' : 'border-transparent'}`} style={{ background: hex }} />
-              ))}
-              <label className="btn relative">
-                Warna lain
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <span className="label">3. Template</span>
-            <div className="grid grid-cols-3 gap-2">
-              {fonts && TEMPLATES.map((t) => <Thumb key={t.id} template={t} values={{ ...values, qr: null }} active={id === t.id} onClick={() => setId(t.id)} />)}
-            </div>
-          </div>
-
-          {photo && (
-            <>
-              <Slider label="Ukuran karakter" min={50} max={200} value={zoom} show={`${zoom}%`} onChange={setZoom} />
-              <Slider label="Geser kiri kanan" min={-40} max={40} value={dx} onChange={setDx} />
-              <Slider label="Geser atas bawah" min={-40} max={40} value={dy} onChange={setDy} />
-            </>
+          {source && !cutting && (
+            <button type="button" className="btn" onClick={() => setCutting(true)}>
+              Coret ulang
+            </button>
           )}
-
-          <label className="block">
-            <span className="label">Nama toko / JB</span>
-            <input className="input" value={store} maxLength={20} onChange={(e) => setStore(e.target.value)} />
-          </label>
-          {id === 'm1' && (
-            <label className="block">
-              <span className="label">Tulisan kecil</span>
-              <input className="input" value={tagline} maxLength={28} onChange={(e) => setTagline(e.target.value)} />
-            </label>
-          )}
-          {['m1', 'm2', 'm3', 'm5'].includes(id) && (
-            <div>
-              <span className="label">Catatan</span>
-              <div className="space-y-2">
-                <input className="input" aria-label="Catatan baris 1" value={note1} maxLength={34} onChange={(e) => setNote1(e.target.value)} />
-                <input className="input" aria-label="Catatan baris 2" value={note2} maxLength={34} onChange={(e) => setNote2(e.target.value)} />
-              </div>
-            </div>
-          )}
-          {qrControls}
-        </>
-      }
-      preview={<Preview canvas={canvas} ready={Boolean(fonts && qr)} error={false} file={`qris-buatan-${id}.png`} />}
-    />
+        </div>
+        {message && <p className="text-sm text-red-400">{message}</p>}
+        {source && cutting && (
+          <ScribbleCut
+            src={source}
+            onDone={(result) => {
+              setCut(result);
+              setCutting(false);
+              setPos(START);
+              canvas.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }}
+          />
+        )}
+      </div>
+      {cut && (
+        <div className="space-y-2">
+          <p className="text-sm opacity-70">Geser karakternya langsung di gambar, cubit dua jari untuk memperbesar.</p>
+          <Slider label="Ukuran karakter" min={40} max={220} value={pos.zoom} show={`${pos.zoom}%`} onChange={(zoom) => setPos((p) => ({ ...p, zoom }))} />
+          <button type="button" className="btn w-full" onClick={() => setPos(START)}>
+            Kembalikan posisi
+          </button>
+        </div>
+      )}
+      <div>
+        <span className="label">Warna</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" aria-pressed={!color} onClick={() => setColor(null)} className={`h-9 rounded-full border-2 px-3 text-sm font-semibold ${color ? 'border-(--line)' : 'border-(--glow)'}`}>
+            Asli
+          </button>
+          {COLORS.map(([name, hex]) => (
+            <button key={hex} type="button" aria-label={`Warna ${name}`} aria-pressed={color === hex} onClick={() => setColor(hex)} className={`size-9 rounded-full border-2 ${color === hex ? 'border-white' : 'border-transparent'}`} style={{ background: hex }} />
+          ))}
+        </div>
+      </div>
+      {qrControls}
+      {fields}
+      <button type="button" className="btn btn-primary w-full" disabled={!(back && qr && cut)} onClick={download}>
+        Download
+      </button>
+      {!(qr && cut) && <p className="text-center text-sm opacity-70">Isi foto karakter dan foto QRIS dulu.</p>}
+    </div>
   );
 }

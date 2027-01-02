@@ -229,6 +229,29 @@ function storeText(ctx, id, store, tagline) {
   if (id === 'q11') words(ctx, store, { font: BUBBLE, weight: 700, x: 272, top: 642, cap: 25, width: 200, fill: '#7c1f28' });
 }
 
+/* semua tulisan yang bisa diganti; front = lapisan yang menimpa judul */
+function paintText(ctx, design, { store, tagline, wa, ig, pay }, front) {
+  const t = design.title;
+  if (t) {
+    const cap = t.bottom - t.top;
+    words(ctx, up(store), { font: TALL, weight: 700, x: 627, top: t.top, cap, width: 1150, squeeze: 0.74, fill: gradient(ctx, t.top, t.bottom, t.colors), stroke: t.edge, line: 10, shadow: 'rgba(0,0,0,.75)' });
+    if (front) ctx.drawImage(front, 0, 0);
+    const [nx, ny] = design.note;
+    const body = { font: 'Roboto, Arial, sans-serif', weight: 500, x: nx, cap: 19, width: 468, fill: '#fff' };
+    words(ctx, 'TULIS NAMAMU DI KETERANGAN', { font: TALL, weight: 700, x: nx, top: ny + 6, cap: 33, width: 468, squeeze: 0.95, fill: '#f4f4fa' });
+    words(ctx, 'Lalu kirim screenshot bukti bayar', { ...body, top: ny + 62 });
+    words(ctx, 'untuk dicek.', { ...body, top: ny + 94 });
+    const list = pay.split(',').map((p) => p.trim()).filter(Boolean).join('   |   ');
+    words(ctx, list, { font: HEAVY, weight: 800, x: design.pay[0], top: 1167, cap: 29, width: design.pay[1], fill: '#fff', shadow: 'rgba(0,0,0,.8)' });
+  } else if (design.id === 'q5') {
+    const text = { font: HEAVY, weight: 800, top: 662, cap: 23, align: 'left', fill: '#10162b', stroke: '#fff', line: 6 };
+    words(ctx, wa, { ...text, x: 358, width: 150 });
+    words(ctx, ig, { ...text, x: 567, width: 158 });
+  } else {
+    storeText(ctx, design.id, store, tagline);
+  }
+}
+
 export function QrisTool() {
   const [mode, setMode] = useState('jadi');
   const [tagline, setTagline] = useState('safe and trusted');
@@ -239,12 +262,14 @@ export function QrisTool() {
   const [pay, setPay] = useState('DANA, GoPay, OVO, Transfer Bank');
   const { photos: [photo], pick, change, message } = usePhotos(1);
   const design = QRIS.find((d) => d.id === id);
-  const { images, error } = useAssets(design.front ? [id, design.front] : [id]);
+  const own = mode === 'sendiri';
+  const files = own ? [`${id}-latar`, ...(design.title ? [] : [`${id}-atas`])] : design.front ? [id, design.front] : [id];
+  const { images, error } = useAssets(files);
   const canvas = useRef(null);
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el) return;
+    if (!el || own) return;
     el.width = design.size * design.scale;
     el.height = (design.height || design.size) * design.scale;
     if (!images) return;
@@ -253,25 +278,7 @@ export function QrisTool() {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(images[0], 0, 0);
 
-    const t = design.title;
-    if (t) {
-      const cap = t.bottom - t.top;
-      words(ctx, up(store), { font: TALL, weight: 700, x: 627, top: t.top, cap, width: 1150, squeeze: 0.74, fill: gradient(ctx, t.top, t.bottom, t.colors), stroke: t.edge, line: 10, shadow: 'rgba(0,0,0,.75)' });
-      if (images[1]) ctx.drawImage(images[1], 0, 0);
-      const [nx, ny] = design.note;
-      const body = { font: 'Roboto, Arial, sans-serif', weight: 500, x: nx, cap: 19, width: 468, fill: '#fff' };
-      words(ctx, 'TULIS NAMAMU DI KETERANGAN', { font: TALL, weight: 700, x: nx, top: ny + 6, cap: 33, width: 468, squeeze: 0.95, fill: '#f4f4fa' });
-      words(ctx, 'Lalu kirim screenshot bukti bayar', { ...body, top: ny + 62 });
-      words(ctx, 'untuk dicek.', { ...body, top: ny + 94 });
-      const list = pay.split(',').map((p) => p.trim()).filter(Boolean).join('   |   ');
-      words(ctx, list, { font: HEAVY, weight: 800, x: design.pay[0], top: 1167, cap: 29, width: design.pay[1], fill: '#fff', shadow: 'rgba(0,0,0,.8)' });
-    } else if (design.id === 'q5') {
-      const text = { font: HEAVY, weight: 800, top: 662, cap: 23, align: 'left', fill: '#10162b', stroke: '#fff', line: 6 };
-      words(ctx, wa, { ...text, x: 358, width: 150 });
-      words(ctx, ig, { ...text, x: 567, width: 158 });
-    } else {
-      storeText(ctx, design.id, store, tagline);
-    }
+    paintText(ctx, design, { store, tagline, wa, ig, pay }, images[1]);
 
     qrCard(ctx, photo, design.box);
   }, [images, design, store, tagline, wa, ig, pay, photo, mode]);
@@ -292,27 +299,52 @@ export function QrisTool() {
       <p className="text-sm opacity-70">Setelah diunduh, coba scan dulu sebelum dibagikan.</p>
     </>
   );
-  if (mode === 'sendiri') return <QrisCustom tabs={tabs} qr={photo} qrControls={qrControls} Preview={Preview} />;
+  const picker = <Picker label="Pilih design" list={QRIS} value={id} onChange={setId} />;
+  const fields = (
+    <>
+      {design.title && (
+        <>
+          <Field label="Nama toko / JB" value={store} onChange={setStore} />
+          <Field label="Pembayaran (pisahkan pakai koma)" value={pay} onChange={setPay} max={60} />
+        </>
+      )}
+      {design.id === 'q5' && (
+        <>
+          <Field label="Teks WhatsApp" value={wa} onChange={setWa} />
+          <Field label="Teks Instagram" value={ig} onChange={setIg} />
+        </>
+      )}
+      {design.fields?.includes('store') && <Field label="Nama toko / JB" value={store} onChange={setStore} max={20} />}
+      {design.fields?.includes('tagline') && <Field label="Tulisan kecil" value={tagline} onChange={setTagline} max={28} />}
+    </>
+  );
+  if (own) {
+    return (
+      <QrisCustom
+        design={design}
+        images={images}
+        error={error}
+        paintText={(ctx) => paintText(ctx, design, { store, tagline, wa, ig, pay })}
+        textKey={[store, tagline, wa, ig, pay].join('|')}
+        qr={photo}
+        head={
+          <>
+            {tabs}
+            {picker}
+          </>
+        }
+        fields={fields}
+        qrControls={<div className="space-y-4">{qrControls}</div>}
+      />
+    );
+  }
   return (
     <ToolLayout
       form={
         <>
           {tabs}
-          <Picker label="Pilih design" list={QRIS} value={id} onChange={setId} />
-          {design.title && (
-            <>
-              <Field label="Nama toko / JB" value={store} onChange={setStore} />
-              <Field label="Pembayaran (pisahkan pakai koma)" value={pay} onChange={setPay} max={60} />
-            </>
-          )}
-          {design.id === 'q5' && (
-            <>
-              <Field label="Teks WhatsApp" value={wa} onChange={setWa} />
-              <Field label="Teks Instagram" value={ig} onChange={setIg} />
-            </>
-          )}
-          {design.fields?.includes('store') && <Field label="Nama toko / JB" value={store} onChange={setStore} max={20} />}
-          {design.fields?.includes('tagline') && <Field label="Tulisan kecil" value={tagline} onChange={setTagline} max={28} />}
+          {picker}
+          {fields}
           {qrControls}
         </>
       }
